@@ -1,11 +1,6 @@
 package boo.fox.haskelllsp.runconfiguration
 
-import com.intellij.execution.ExecutionManager
-import com.intellij.execution.configurations.RunConfiguration
-import com.intellij.execution.executors.DefaultRunExecutor
-import com.intellij.execution.runners.ExecutionEnvironment
-import com.intellij.openapi.application.runWriteAction
-import com.intellij.openapi.module.ModuleManager
+import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.testFramework.HeavyPlatformTestCase
 
 class CabalRunConfigurationTest : HeavyPlatformTestCase() {
@@ -14,7 +9,100 @@ class CabalRunConfigurationTest : HeavyPlatformTestCase() {
         val config = factory.createTemplateConfiguration(project)
         assertTrue("Configuration should be CabalRunConfiguration", config is CabalRunConfiguration)
         val cabalConfig = config as CabalRunConfiguration
-        cabalConfig.options.command = "build"
-        assertEquals("build", cabalConfig.options.command)
+        assertEquals("test", cabalConfig.options.command)
+        assertEquals(TestFramework.AutoDetect, cabalConfig.options.testFramework)
+        assertEquals("", cabalConfig.options.targets)
+        assertEquals("", cabalConfig.options.cabalArguments)
+        assertEquals("", cabalConfig.options.testOptions)
+    }
+
+    fun testOptionsMutationAndPersistence() {
+        val factory = CabalRunConfigurationType().configurationFactories[0]
+        val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
+
+        config.options.command = "v2-test"
+        config.options.targets = "my-package:test:spec"
+        config.options.cabalArguments = "--enable-tests -j4"
+        config.options.testOptions = "-p \"Math\""
+        config.options.testFramework = TestFramework.Hspec
+        config.options.workingDirectory = "/tmp/myproject"
+        config.options.envs = mutableMapOf("FOO" to "BAR", "DEBUG" to "1")
+        config.options.isPassParentEnvs = false
+
+        assertEquals("v2-test", config.options.command)
+        assertEquals("my-package:test:spec", config.options.targets)
+        assertEquals("--enable-tests -j4", config.options.cabalArguments)
+        assertEquals("-p \"Math\"", config.options.testOptions)
+        assertEquals(TestFramework.Hspec, config.options.testFramework)
+        assertEquals("/tmp/myproject", config.options.workingDirectory)
+        assertEquals("BAR", config.options.envs["FOO"])
+        assertEquals("1", config.options.envs["DEBUG"])
+        assertFalse(config.options.isPassParentEnvs)
+    }
+
+    fun testBuildCommandLineForTest() {
+        val factory = CabalRunConfigurationType().configurationFactories[0]
+        val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
+
+        config.options.command = "test"
+        config.options.targets = "unit-tests"
+        config.options.cabalArguments = "-j"
+        config.options.testOptions = "-p Math"
+        config.options.testFramework = TestFramework.AutoDetect
+
+        val (cmd, xmlFile) = config.buildCommandLine()
+        assertNull(xmlFile)
+
+        val cmdString = cmd.commandLineString
+        assertTrue("Command should contain 'test'", cmd.parametersList.parameters.contains("test"))
+        assertTrue("Command should contain target 'unit-tests'", cmd.parametersList.parameters.contains("unit-tests"))
+        assertTrue("Command should contain '-j'", cmd.parametersList.parameters.contains("-j"))
+        assertTrue("Command should contain '--test-show-details=always'", cmd.parametersList.parameters.contains("--test-show-details=always"))
+        assertTrue("Command should contain '--test-option=-p'", cmd.parametersList.parameters.contains("--test-option=-p"))
+        assertTrue("Command should contain '--test-option=Math'", cmd.parametersList.parameters.contains("--test-option=Math"))
+    }
+
+    fun testBuildCommandLineForTastyAntXml() {
+        val factory = CabalRunConfigurationType().configurationFactories[0]
+        val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
+
+        config.options.command = "test"
+        config.options.testFramework = TestFramework.TastyAntXml
+
+        val (cmd, xmlFile) = config.buildCommandLine()
+        assertNotNull(xmlFile)
+        assertTrue(xmlFile!!.exists())
+
+        val xmlParam = cmd.parametersList.parameters.find { it.startsWith("--test-option=--xml=") }
+        assertNotNull("Should contain --test-option=--xml parameter", xmlParam)
+        assertTrue("XML path should match created temp file", xmlParam!!.contains(xmlFile.absolutePath))
+    }
+
+    fun testBuildCommandLineForNonTestCommand() {
+        val factory = CabalRunConfigurationType().configurationFactories[0]
+        val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
+
+        config.options.command = "run"
+        config.options.targets = "my-executable"
+        config.options.cabalArguments = "--flag-foo"
+
+        val (cmd, xmlFile) = config.buildCommandLine()
+        assertNull(xmlFile)
+        assertTrue(cmd.parametersList.parameters.contains("run"))
+        assertTrue(cmd.parametersList.parameters.contains("my-executable"))
+        assertTrue(cmd.parametersList.parameters.contains("--flag-foo"))
+        assertFalse(cmd.parametersList.parameters.contains("--test-show-details=always"))
+    }
+
+    fun testEffectiveWorkingDirectory() {
+        val factory = CabalRunConfigurationType().configurationFactories[0]
+        val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
+
+        // When unset, falls back to project base path
+        assertEquals(project.basePath, config.getEffectiveWorkingDirectory())
+
+        // When set, uses custom path
+        config.options.workingDirectory = "/custom/haskell/dir"
+        assertEquals("/custom/haskell/dir", config.getEffectiveWorkingDirectory())
     }
 }

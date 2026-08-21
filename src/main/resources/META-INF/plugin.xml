@@ -134,6 +134,9 @@
                                       implementationClass="com.redhat.devtools.lsp4ij.features.documentSymbol.LSPDocumentSymbolStructureViewFactory"/>
         <notificationGroup id="Haskell LSP"
                            displayType="BALLOON"/>
+        <runConfigurationProducer implementation="boo.fox.haskelllsp.runconfiguration.CabalRunConfigurationProducer"/>
+        <runLineMarkerContributor language="Haskell"
+                                  implementationClass="boo.fox.haskelllsp.runconfiguration.HaskellRunLineMarkerContributor"/>
     </extensions>
     <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
         <server id="haskellLanguageServer"
