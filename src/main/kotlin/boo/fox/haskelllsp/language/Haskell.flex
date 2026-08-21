@@ -104,7 +104,7 @@ right_brace         = "}"
 quote               = "'"
 double_quotes       = "\""
 
-forall              = "∀"
+forall              = "forall" | "∀"
 
 symbol_no_dot       = {equal} | {at} | {backslash} | {vertical_bar} | {tilde} | {exclamation_mark} | {hash} | {dollar} | {percentage} | {ampersand} | {star} |
                         {plus} | {slash} | {lt} | {gt} | {question_mark} | {caret} | {dash} | [\u2201-\u22FF]
@@ -318,6 +318,7 @@ nhaddock_start      = {left_brace}{dash}{white_char}?{vertical_bar}
     "type"                { return HS_TYPE; }
     "where"               { return HS_WHERE; }
     "_"                   { return HS_UNDERSCORE; }
+    {forall}              { return HS_FORALL; }
 
     // identifiers
     {var_id}              { return HS_VAR_ID; }
@@ -363,8 +364,6 @@ nhaddock_start      = {left_brace}{dash}{white_char}?{vertical_bar}
     {right_brace}         { return HS_RIGHT_BRACE; }
 
     {quote}               { return HS_QUOTE; }
-
-    {forall}              { return HS_FORALL; }
 
     {double_quotes}       {return HS_DOUBLE_QUOTES; }
 
