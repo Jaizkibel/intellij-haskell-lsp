@@ -21,7 +21,7 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        create(IntelliJPlatformType.IntellijIdeaCommunity, "2024.3.4")
+        create(IntelliJPlatformType.IntellijIdeaCommunity, "2025.1")
         bundledPlugin("com.intellij.java")
         plugin("com.redhat.devtools.lsp4ij:0.13.0")
         pluginVerifier()
@@ -34,12 +34,12 @@ dependencies {
 }
 
 kotlin {
-    jvmToolchain(25)
+    jvmToolchain(17)
 }
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(25))
+        languageVersion.set(JavaLanguageVersion.of(17))
     }
 }
 
@@ -71,18 +71,19 @@ tasks {
 
     withType<org.jetbrains.intellij.platform.gradle.tasks.RunIdeTask> {
         javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
+        jvmArgs("-Djdk.xml.totalEntitySizeLimit=50000000")
     }
 
     // Set the JVM compatibility versions
     withType<JavaCompile> {
-        sourceCompatibility = "25"
-        targetCompatibility = "25"
+        sourceCompatibility = "17"
+        targetCompatibility = "17"
         dependsOn("generateHaskellParser")
     }
 
     withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
         compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25)
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         }
         dependsOn("generateHaskellParser")
     }
@@ -92,7 +93,7 @@ tasks {
     }
 
     patchPluginXml {
-        sinceBuild.set("243")
+        sinceBuild.set("251")
         untilBuild.set(provider { null })
     }
 
@@ -111,8 +112,8 @@ intellijPlatform {
     buildSearchableOptions = false
     pluginVerification {
         ides {
-            create(IntelliJPlatformType.IntellijIdeaCommunity, "2024.3.4")
-            create(IntelliJPlatformType.CLion, "2024.3.4")
+            create(IntelliJPlatformType.IntellijIdeaCommunity, "2025.1")
+            create(IntelliJPlatformType.CLion, "2025.1")
         }
     }
 }
