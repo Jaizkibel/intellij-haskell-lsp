@@ -13,7 +13,8 @@ class CabalRunConfigurationTest : HeavyPlatformTestCase() {
         val factory = CabalRunConfigurationType().configurationFactories[0]
         val config = factory.createTemplateConfiguration(project)
         assertTrue("Configuration should be CabalRunConfiguration", config is CabalRunConfiguration)
-        (config as CabalRunConfiguration).options.command = "build"
-        assertEquals("build", (config as CabalRunConfiguration).options.command)
+        val cabalConfig = config as CabalRunConfiguration
+        cabalConfig.options.command = "build"
+        assertEquals("build", cabalConfig.options.command)
     }
 }

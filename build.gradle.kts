@@ -3,8 +3,8 @@ import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 
 plugins {
     id("java")
-    id("org.jetbrains.kotlin.jvm") version "1.9.25"
-    id("org.jetbrains.intellij.platform") version "2.9.0"
+    id("org.jetbrains.kotlin.jvm") version "2.3.20"
+    id("org.jetbrains.intellij.platform") version "2.18.1"
     id("org.jetbrains.grammarkit") version "2022.3.2.2"
     jacoco
 }
@@ -21,11 +21,11 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        intellijIdeaCommunity("2023.3.6")
+        create(IntelliJPlatformType.IntellijIdeaCommunity, "2024.3.4")
+        bundledPlugin("com.intellij.java")
         plugin("com.redhat.devtools.lsp4ij:0.13.0")
         pluginVerifier()
         zipSigner()
-        instrumentationTools()
         testFramework(TestFrameworkType.Platform)
     }
     testImplementation(kotlin("test"))
@@ -33,21 +33,31 @@ dependencies {
     testImplementation("org.jacoco:org.jacoco.core:0.8.12")
 }
 
-grammarKit {
-    task<org.jetbrains.grammarkit.tasks.GenerateLexerTask>("generateHaskellLexer") {
+kotlin {
+    jvmToolchain(25)
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
+}
+
+tasks {
+    register<org.jetbrains.grammarkit.tasks.GenerateLexerTask>("generateHaskellLexer") {
         sourceFile.set(file("src/main/kotlin/boo/fox/haskelllsp/language/Haskell.flex"))
         targetOutputDir.set(file("src/main/gen/boo/fox/haskelllsp/language"))
     }
-    task<org.jetbrains.grammarkit.tasks.GenerateParserTask>("generateHaskellParser") {
+    register<org.jetbrains.grammarkit.tasks.GenerateParserTask>("generateHaskellParser") {
         dependsOn("generateHaskellLexer")
         sourceFile.set(file("src/main/kotlin/boo/fox/haskelllsp/language/haskell.bnf"))
         targetRootOutputDir.set(file("src/main/gen"))
         pathToParser.set("boo/fox/haskelllsp/language/parser")
         pathToPsiRoot.set("boo/fox/haskelllsp/language/psi")
     }
-}
 
-tasks {
+    val javaToolchains = project.extensions.getByType<JavaToolchainService>()
+
     jacocoTestReport {
         reports {
             xml.required = true
@@ -56,26 +66,33 @@ tasks {
     }
     test {
         finalizedBy(jacocoTestReport)
+        javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
+    }
+
+    withType<org.jetbrains.intellij.platform.gradle.tasks.RunIdeTask> {
+        javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
     }
 
     // Set the JVM compatibility versions
     withType<JavaCompile> {
-        sourceCompatibility = "17"
-        targetCompatibility = "17"
+        sourceCompatibility = "25"
+        targetCompatibility = "25"
         dependsOn("generateHaskellParser")
     }
 
     withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
-        kotlinOptions.jvmTarget = "17"
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25)
+        }
         dependsOn("generateHaskellParser")
     }
 
-    buildSearchableOptions {
+    named("setupDependencies") {
         enabled = false
     }
 
     patchPluginXml {
-        sinceBuild.set("233")
+        sinceBuild.set("243")
         untilBuild.set(provider { null })
     }
 
@@ -91,10 +108,11 @@ tasks {
 }
 
 intellijPlatform {
+    buildSearchableOptions = false
     pluginVerification {
         ides {
-            ide(IntelliJPlatformType.IntellijIdeaCommunity, "2023.3.6")
-            ide(IntelliJPlatformType.CLion, "2023.3.6")
+            create(IntelliJPlatformType.IntellijIdeaCommunity, "2024.3.4")
+            create(IntelliJPlatformType.CLion, "2024.3.4")
         }
     }
 }

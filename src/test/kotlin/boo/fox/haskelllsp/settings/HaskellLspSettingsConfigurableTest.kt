@@ -3,6 +3,7 @@ package boo.fox.haskelllsp.settings
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class HaskellLspSettingsConfigurableTest : BasePlatformTestCase() {
@@ -17,7 +18,7 @@ class HaskellLspSettingsConfigurableTest : BasePlatformTestCase() {
         
         // Create component to test initial state
         val component = configurable.createComponent()
-        assertTrue(component != null)
+        assertNotNull(component)
     }
     
     fun testConfigurableApplyAndReset() {

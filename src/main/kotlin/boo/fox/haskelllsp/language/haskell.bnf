@@ -11,9 +11,6 @@
   tokenTypeClass="boo.fox.haskelllsp.language.HaskellTokenType"
 
   elementTypePrefix="HS_"
-  methods("var_con|q_var_con")=[getName getIdentifierElement]
-  methods("q_name")=[getName getIdentifierElement getQualifierName]
-  methods("q_con_qualifier1|q_con_qualifier2|q_con_qualifier3|q_con_qualifier4|qualifier")=[getName setName getNameIdentifier getReference getPresentation]
 }
 
 program                     ::= NEWLINE* shebang_line? NEWLINE* file_header NEWLINE* module_body?
@@ -30,7 +27,7 @@ private body                ::= import_declarations? onl top_declarations onl
 import_declarations         ::= import_declaration (onl import_declaration)* (DIRECTIVE | INCLUDE_DIRECTIVE)*
 private top_declarations    ::= (top_declaration onl)* top_declaration?
 
-import_declaration          ::= IMPORT (onls pragma)? (onls import_qualified)? (onls import_package_name)? onls modid (onls import_qualified_as)? (onls import_spec)? NEWLINE?   {methods=[getModuleName] pin=1}
+import_declaration          ::= IMPORT (onls pragma)? (onls import_qualified)? (onls import_package_name)? onls modid (onls import_qualified_as)? (onls import_spec)? NEWLINE?   {pin=1}
 import_qualified            ::= "qualified"
 import_qualified_as         ::= "as" qualifier
 import_spec                 ::= import_ids_spec |
@@ -156,7 +153,7 @@ private btype               ::= (atype | TILDE | UNDERSCORE)+     // generalizat
 simpletype                  ::= ttype | (q_name | LEFT_PAREN RIGHT_PAREN)+ |
                                   q_name* oonls LEFT_PAREN q_name RIGHT_PAREN oonls q_name* |
                                   q_name oonls q_name* oonls (LEFT_PAREN type_signature RIGHT_PAREN)+ oonls q_name* |
-                                  q_name | LEFT_PAREN RIGHT_PAREN | LEFT_BRACKET RIGHT_BRACKET q_name*    {methods=[getIdentifierElements]}
+                                  q_name | LEFT_PAREN RIGHT_PAREN | LEFT_BRACKET RIGHT_BRACKET q_name*
 
 list_type                   ::= LEFT_BRACKET (COLON_COLON | q_name) RIGHT_BRACKET
 

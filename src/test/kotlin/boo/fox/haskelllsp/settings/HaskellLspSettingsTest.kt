@@ -37,6 +37,5 @@ class HaskellLspSettingsTest : BasePlatformTestCase() {
     fun testGetInstance() {
         val instance = HaskellLspSettings.getInstance()
         assertNotNull(instance)
-        assertTrue(instance is HaskellLspSettings)
     }
 }

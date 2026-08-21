@@ -5,6 +5,7 @@ import boo.fox.haskelllsp.wsl.WslSupport
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.roots.ProjectRootManager
 import com.intellij.openapi.util.SystemInfo
 import com.intellij.util.EnvironmentUtil
@@ -53,7 +54,7 @@ class HaskellLanguageServer(project: Project) : ProcessStreamConnectionProvider(
             }
         }
         
-        project.baseDir?.let { baseDir ->
+        project.guessProjectDir()?.let { baseDir ->
             val path = baseDir.path
             val dir = File(path)
             if (dir.exists() && dir.isDirectory) {

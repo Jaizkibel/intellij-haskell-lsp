@@ -2,13 +2,13 @@ package boo.fox.haskelllsp.settings
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import kotlin.test.assertNotNull
 
 class HaskellLspSettingsComponentTest : BasePlatformTestCase() {
     
     fun testComponentCreation() {
         val component = HaskellLspSettingsComponent()
-        assertTrue(component.panel != null)
+        assertNotNull(component.panel)
         assertEquals("", component.getHlsPath()) // Should return empty string for actual value
     }
     
