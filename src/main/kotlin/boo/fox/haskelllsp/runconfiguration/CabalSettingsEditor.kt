@@ -31,6 +31,7 @@ class CabalSettingsEditor(
     private val testFrameworkLabel = JLabel("Test framework:")
     private val testOptionsLabel = JLabel("Test options:")
     private val workingDirectoryField = TextFieldWithBrowseButton()
+    private val cabalExecutableField = TextFieldWithBrowseButton()
     private val environmentVariablesComponent = EnvironmentVariablesComponent()
 
     private fun isTestCommand(): Boolean {
@@ -54,6 +55,13 @@ class CabalSettingsEditor(
             FileChooserDescriptorFactory.createSingleFolderDescriptor()
         )
 
+        cabalExecutableField.addBrowseFolderListener(
+            "Select Cabal Executable",
+            "Select custom Cabal executable (leave empty for auto-detect)",
+            project,
+            FileChooserDescriptorFactory.createSingleFileNoJarsDescriptor()
+        )
+
         cabalArgumentsField.dialogCaption = "Cabal Arguments"
         testOptionsField.dialogCaption = "Test Options"
 
@@ -64,6 +72,7 @@ class CabalSettingsEditor(
             .addLabeledComponent(testOptionsLabel, testOptionsField)
             .addLabeledComponent(testFrameworkLabel, testFrameworkDropdown)
             .addLabeledComponent("Working directory:", workingDirectoryField)
+            .addLabeledComponent("Cabal executable:", cabalExecutableField)
             .addComponent(environmentVariablesComponent)
             .panel
 
@@ -83,6 +92,7 @@ class CabalSettingsEditor(
         testOptionsField.text = options.testOptions ?: ""
         testFrameworkDropdown.selectedItem = options.testFramework
         workingDirectoryField.text = options.workingDirectory ?: ""
+        cabalExecutableField.text = options.cabalPath ?: ""
         environmentVariablesComponent.envData = options.envData
         updateTestComponentState()
     }
@@ -98,6 +108,7 @@ class CabalSettingsEditor(
         options.testOptions = testOptionsField.text.trim()
         options.testFramework = testFrameworkDropdown.selectedItem as? TestFramework ?: TestFramework.AutoDetect
         options.workingDirectory = workingDirectoryField.text.trim()
+        options.cabalPath = cabalExecutableField.text.trim()
         options.envData = environmentVariablesComponent.envData
     }
 

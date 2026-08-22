@@ -20,6 +20,7 @@ class CabalRunConfigurationOptions : RunConfigurationOptions() {
     private val myTestOptions = string("").provideDelegate(this, "testOptions")
     private val myTestFramework = `enum`(TestFramework.AutoDetect).provideDelegate(this, "testFramework")
     private val myWorkingDirectory = string("").provideDelegate(this, "workingDirectory")
+    private val myCabalPath = string("").provideDelegate(this, "cabalPath")
     private val myEnvs = map<String, String>().provideDelegate(this, "envs")
     private val myPassParentEnvs = property(true).provideDelegate(this, "passParentEnvs")
 
@@ -57,6 +58,12 @@ class CabalRunConfigurationOptions : RunConfigurationOptions() {
         get() = myWorkingDirectory.getValue(this)
         set(workingDirectory) {
             myWorkingDirectory.setValue(this, workingDirectory)
+        }
+
+    var cabalPath: String?
+        get() = myCabalPath.getValue(this)
+        set(cabalPath) {
+            myCabalPath.setValue(this, cabalPath)
         }
 
     var envs: MutableMap<String, String>

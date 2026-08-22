@@ -1,5 +1,7 @@
 package boo.fox.haskelllsp
 
+import boo.fox.haskelllsp.settings.HaskellLspSettings
+import boo.fox.haskelllsp.util.HaskellToolResolver
 import boo.fox.haskelllsp.wsl.WslHaskellLanguageServer
 import boo.fox.haskelllsp.wsl.WslSupport
 import com.intellij.notification.NotificationGroupManager
@@ -32,20 +34,6 @@ class HaskellLanguageServerFactory : LanguageServerFactory {
 }
 
 class HaskellLanguageServer(project: Project) : ProcessStreamConnectionProvider() {
-    private fun findExecutableInPATH(): String? {
-        val systemPath = EnvironmentUtil.getValue("PATH")?.split(File.pathSeparator) ?: emptyList()
-        val home = System.getProperty("user.home") ?: ""
-        val extraPaths = listOf(
-            "$home/.ghcup/bin",
-            "$home/.cabal/bin",
-            "$home/local/bin",
-            "/usr/local/bin",
-        )
-        return (systemPath + extraPaths).firstNotNullOfOrNull { path ->
-            Paths.get(path, HLS_EXECUTABLE_NAME).toFile().takeIf { it.canExecute() }
-        }?.path
-    }
-
     private fun getProjectWorkingDirectory(project: Project): String? {
         project.basePath?.let { path ->
             val dir = File(path)
@@ -74,18 +62,19 @@ class HaskellLanguageServer(project: Project) : ProcessStreamConnectionProvider(
     }
 
     init {
-        val settings = boo.fox.haskelllsp.settings.HaskellLspSettings.getInstance()
+        val settings = HaskellLspSettings.getInstance()
         val configuredPath = settings.hlsPath.takeIf { it.isNotEmpty() }
-        val hlsPath = when {
-            configuredPath != null && File(configuredPath).canExecute() -> configuredPath
-            else -> findExecutableInPATH()
-        }
+        val workingDir = getProjectWorkingDirectory(project)
+        val hlsPath = HaskellToolResolver.findHls(workingDir, configuredPath)
 
         if (!hlsPath.isNullOrEmpty()) {
             super.setCommands(listOf(hlsPath, "--lsp"))
-            val workingDir = getProjectWorkingDirectory(project)
             if (workingDir != null) {
                 super.setWorkingDirectory(workingDir)
+                val direnvEnv = HaskellToolResolver.loadCleanDirenvEnvironment(workingDir)
+                if (!direnvEnv.isNullOrEmpty()) {
+                    super.setUserEnvironmentVariables(direnvEnv)
+                }
             }
         } else {
             val message = if (configuredPath != null) {

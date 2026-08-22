@@ -17,13 +17,15 @@ class HaskellLspSettingsConfigurable(private val project: Project) : Configurabl
 
     override fun isModified(): Boolean {
         val settings = HaskellLspSettings.getInstance()
-        return settingsComponent?.getHlsPath() != settings.hlsPath
+        return settingsComponent?.getHlsPath() != settings.hlsPath ||
+                settingsComponent?.getCabalPath() != settings.cabalPath
     }
 
     override fun apply() {
         val settings = HaskellLspSettings.getInstance()
         val oldPath = settings.hlsPath
         settings.hlsPath = settingsComponent?.getHlsPath() ?: ""
+        settings.cabalPath = settingsComponent?.getCabalPath() ?: ""
         
         // Restart language server if path changed
         if (oldPath != settings.hlsPath) {
@@ -41,6 +43,7 @@ class HaskellLspSettingsConfigurable(private val project: Project) : Configurabl
     override fun reset() {
         val settings = HaskellLspSettings.getInstance()
         settingsComponent?.setHlsPath(settings.hlsPath)
+        settingsComponent?.setCabalPath(settings.cabalPath)
     }
 
     override fun disposeUIResources() {

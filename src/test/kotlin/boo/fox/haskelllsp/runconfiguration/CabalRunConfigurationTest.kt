@@ -1,9 +1,11 @@
 package boo.fox.haskelllsp.runconfiguration
 
+import boo.fox.haskelllsp.settings.HaskellLspSettings
 import com.intellij.execution.configurations.GeneralCommandLine
-import com.intellij.testFramework.HeavyPlatformTestCase
+import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import java.io.File
 
-class CabalRunConfigurationTest : HeavyPlatformTestCase() {
+class CabalRunConfigurationTest : BasePlatformTestCase() {
     fun testConfigurationCreation() {
         val factory = CabalRunConfigurationType().configurationFactories[0]
         val config = factory.createTemplateConfiguration(project)
@@ -14,6 +16,7 @@ class CabalRunConfigurationTest : HeavyPlatformTestCase() {
         assertEquals("", cabalConfig.options.targets)
         assertEquals("", cabalConfig.options.cabalArguments)
         assertEquals("", cabalConfig.options.testOptions)
+        assertEquals("", cabalConfig.options.cabalPath)
     }
 
     fun testOptionsMutationAndPersistence() {
@@ -26,6 +29,7 @@ class CabalRunConfigurationTest : HeavyPlatformTestCase() {
         config.options.testOptions = "-p \"Math\""
         config.options.testFramework = TestFramework.Hspec
         config.options.workingDirectory = "/tmp/myproject"
+        config.options.cabalPath = "/custom/bin/cabal"
         config.options.envs = mutableMapOf("FOO" to "BAR", "DEBUG" to "1")
         config.options.isPassParentEnvs = false
 
@@ -35,6 +39,7 @@ class CabalRunConfigurationTest : HeavyPlatformTestCase() {
         assertEquals("-p \"Math\"", config.options.testOptions)
         assertEquals(TestFramework.Hspec, config.options.testFramework)
         assertEquals("/tmp/myproject", config.options.workingDirectory)
+        assertEquals("/custom/bin/cabal", config.options.cabalPath)
         assertEquals("BAR", config.options.envs["FOO"])
         assertEquals("1", config.options.envs["DEBUG"])
         assertFalse(config.options.isPassParentEnvs)
@@ -104,5 +109,56 @@ class CabalRunConfigurationTest : HeavyPlatformTestCase() {
         // When set, uses custom path
         config.options.workingDirectory = "/custom/haskell/dir"
         assertEquals("/custom/haskell/dir", config.getEffectiveWorkingDirectory())
+    }
+
+    fun testCustomCabalExecutableResolution() {
+        val factory = CabalRunConfigurationType().configurationFactories[0]
+        val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
+
+        val tempFile = File.createTempFile("custom-cabal", "")
+        tempFile.setExecutable(true)
+        tempFile.deleteOnExit()
+
+        config.options.cabalPath = tempFile.absolutePath
+        assertEquals(tempFile.absolutePath, config.findCabalExecutable())
+
+        val (cmd, _) = config.buildCommandLine()
+        assertEquals(tempFile.absolutePath, cmd.exePath)
+    }
+
+    fun testGlobalCabalSettingFallback() {
+        val factory = CabalRunConfigurationType().configurationFactories[0]
+        val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
+
+        val tempFile = File.createTempFile("global-cabal", "")
+        tempFile.setExecutable(true)
+        tempFile.deleteOnExit()
+
+        val settings = HaskellLspSettings.getInstance()
+        val originalCabalPath = settings.cabalPath
+        try {
+            settings.cabalPath = tempFile.absolutePath
+            config.options.cabalPath = ""
+            assertEquals(tempFile.absolutePath, config.findCabalExecutable())
+        } finally {
+            settings.cabalPath = originalCabalPath
+        }
+    }
+
+    fun testBuildCommandLineWithDirenv() {
+        val workDir = "/home/rocko/Dev/rocky-haven"
+        if (File(workDir).exists()) {
+            val factory = CabalRunConfigurationType().configurationFactories[0]
+            val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
+            config.options.workingDirectory = workDir
+            config.options.command = "run"
+
+            val (cmd, _) = config.buildCommandLine()
+            assertTrue(File(cmd.exePath).isAbsolute)
+            assertTrue(File(cmd.exePath).exists())
+            assertTrue(cmd.environment.containsKey("PATH"))
+            assertFalse(cmd.environment.containsKey("passAsFile"))
+            assertFalse(cmd.environment.containsKey("buildCommandPath"))
+        }
     }
 }

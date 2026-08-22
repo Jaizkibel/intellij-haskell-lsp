@@ -10,6 +10,7 @@ class HaskellLspSettingsComponentTest : BasePlatformTestCase() {
         val component = HaskellLspSettingsComponent()
         assertNotNull(component.panel)
         assertEquals("", component.getHlsPath()) // Should return empty string for actual value
+        assertEquals("", component.getCabalPath())
     }
     
     fun testHlsPathSetting() {
@@ -30,5 +31,21 @@ class HaskellLspSettingsComponentTest : BasePlatformTestCase() {
         val complexPath = "/opt/custom/bin/haskell-language-server-wrapper"
         component.setHlsPath(complexPath)
         assertEquals(complexPath, component.getHlsPath())
+    }
+
+    fun testCabalPathSetting() {
+        val component = HaskellLspSettingsComponent()
+        
+        assertEquals("", component.getCabalPath())
+        
+        component.setCabalPath("/usr/bin/cabal")
+        assertEquals("/usr/bin/cabal", component.getCabalPath())
+        
+        component.setCabalPath("")
+        assertEquals("", component.getCabalPath())
+        
+        val complexPath = "/home/user/.ghcup/bin/cabal"
+        component.setCabalPath(complexPath)
+        assertEquals(complexPath, component.getCabalPath())
     }
 }

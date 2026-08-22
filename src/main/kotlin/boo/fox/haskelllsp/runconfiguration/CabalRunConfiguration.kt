@@ -1,5 +1,7 @@
 package boo.fox.haskelllsp.runconfiguration
 
+import boo.fox.haskelllsp.settings.HaskellLspSettings
+import boo.fox.haskelllsp.util.HaskellToolResolver
 import boo.fox.haskelllsp.wsl.WslSupport
 import com.intellij.execution.DefaultExecutionResult
 import com.intellij.execution.ExecutionException
@@ -44,18 +46,10 @@ class CabalRunConfiguration(
     }
 
     fun findCabalExecutable(): String {
-        val systemPath = EnvironmentUtil.getValue("PATH")?.split(File.pathSeparator) ?: emptyList()
-        val home = System.getProperty("user.home") ?: ""
-        val extraPaths = listOf(
-            "$home/.ghcup/bin",
-            "$home/.cabal/bin",
-            "$home/.local/bin",
-            "/usr/local/bin"
-        )
-        val exeName = if (SystemInfo.isWindows) "cabal.exe" else "cabal"
-        return (systemPath + extraPaths).firstNotNullOfOrNull { path ->
-            Paths.get(path, exeName).toFile().takeIf { it.canExecute() }
-        }?.path ?: "cabal"
+        val workDir = getEffectiveWorkingDirectory()
+        val customPath = options.cabalPath?.takeIf { it.isNotBlank() }
+            ?: HaskellLspSettings.getInstance().cabalPath.takeIf { it.isNotBlank() }
+        return HaskellToolResolver.findCabal(workDir, customPath) ?: "cabal"
     }
 
     fun buildCommandLine(): Pair<GeneralCommandLine, File?> {
@@ -65,9 +59,15 @@ class CabalRunConfiguration(
 
         val commandLine = GeneralCommandLine()
         if (wslInfo != null) {
-            commandLine.exePath = "cabal"
+            val customPath = options.cabalPath?.takeIf { it.isNotBlank() }
+            commandLine.exePath = customPath ?: "cabal"
         } else {
             commandLine.exePath = findCabalExecutable()
+            // Load direnv environment if available for the project directory
+            val direnvEnv = HaskellToolResolver.loadCleanDirenvEnvironment(workDir)
+            if (!direnvEnv.isNullOrEmpty()) {
+                commandLine.withEnvironment(direnvEnv)
+            }
         }
 
         commandLine.addParameter(rawCommand)
@@ -142,6 +142,17 @@ class CabalRunConfiguration(
                     )
                     ProcessHandlerFactory.getInstance().createColoredProcessHandler(patchedCommandLine)
                 } else {
+                    val exeFile = File(commandLine.exePath)
+                    if (!exeFile.isAbsolute && commandLine.exePath == "cabal") {
+                        val isCabalFound = HaskellToolResolver.findCabal(workDir) != null
+                        if (!isCabalFound) {
+                            throw ExecutionException(
+                                "Cannot find 'cabal' executable in directory '$workDir'. " +
+                                "Please ensure Cabal is installed and available in PATH, GHCup, Nix, or Direnv, " +
+                                "or configure the Cabal executable path in the Run Configuration or Settings | Tools | Haskell LSP."
+                            )
+                        }
+                    }
                     ProcessHandlerFactory.getInstance().createColoredProcessHandler(commandLine)
                 }
 
@@ -154,7 +165,7 @@ class CabalRunConfiguration(
                 val rawCommand = options.command?.takeIf { it.isNotEmpty() } ?: "test"
                 val isTestCommand = rawCommand == "test" || rawCommand == "v2-test"
 
-                val consoleView = if (isTestCommand) {
+                return if (isTestCommand) {
                     when (options.testFramework) {
                         TestFramework.TastyAntXml -> {
                             val xmlFile = tastyXmlFile
@@ -176,25 +187,29 @@ class CabalRunConfiguration(
                                 })
                             }
                             val testConsoleProperties = CabalTestConsoleProperties(this@CabalRunConfiguration, executor)
-                            SMTestRunnerConnectionUtil.createAndAttachConsole("Cabal", processHandler, testConsoleProperties)
+                            val console = SMTestRunnerConnectionUtil.createAndAttachConsole("Cabal", processHandler, testConsoleProperties)
+                            val actions = createActions(console, processHandler, executor)
+                            DefaultExecutionResult(console, processHandler, *actions)
                         }
                         TestFramework.AutoDetect, TestFramework.Hspec, TestFramework.Tasty -> {
                             val testConsoleProperties = CabalTestConsoleProperties(this@CabalRunConfiguration, executor)
-                            SMTestRunnerConnectionUtil.createAndAttachConsole("Cabal", processHandler, testConsoleProperties)
+                            val console = SMTestRunnerConnectionUtil.createAndAttachConsole("Cabal", processHandler, testConsoleProperties)
+                            val actions = createActions(console, processHandler, executor)
+                            DefaultExecutionResult(console, processHandler, *actions)
                         }
                         TestFramework.None -> {
-                            createConsole(executor).also { console ->
-                                console?.attachToProcess(processHandler)
-                            }
+                            val console = createConsole(executor)
+                            console?.attachToProcess(processHandler)
+                            val actions = if (console != null) createActions(console, processHandler, executor) else emptyArray()
+                            DefaultExecutionResult(console, processHandler, *actions)
                         }
                     }
                 } else {
-                    createConsole(executor).also { console ->
-                        console?.attachToProcess(processHandler)
-                    }
+                    val console = createConsole(executor)
+                    console?.attachToProcess(processHandler)
+                    val actions = if (console != null) createActions(console, processHandler, executor) else emptyArray()
+                    DefaultExecutionResult(console, processHandler, *actions)
                 }
-
-                return DefaultExecutionResult(consoleView, processHandler)
             }
         }
     }
