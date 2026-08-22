@@ -1,7 +1,7 @@
 package boo.fox.haskelllsp.runconfiguration
 
 import com.intellij.execution.configuration.EnvironmentVariablesData
-import com.intellij.execution.configurations.RunConfigurationOptions
+import com.intellij.execution.configurations.LocatableRunConfigurationOptions
 
 enum class TestFramework(val displayName: String) {
     AutoDetect("Auto-detect (Hspec, Tasty, HUnit)"),
@@ -13,7 +13,7 @@ enum class TestFramework(val displayName: String) {
     override fun toString(): String = displayName
 }
 
-class CabalRunConfigurationOptions : RunConfigurationOptions() {
+class CabalRunConfigurationOptions : LocatableRunConfigurationOptions() {
     private val myCommand = string("test").provideDelegate(this, "command")
     private val myTargets = string("").provideDelegate(this, "targets")
     private val myCabalArguments = string("").provideDelegate(this, "cabalArguments")

@@ -161,4 +161,65 @@ class CabalRunConfigurationTest : BasePlatformTestCase() {
             assertFalse(cmd.environment.containsKey("buildCommandPath"))
         }
     }
+
+    fun testSuggestedName() {
+        val factory = CabalRunConfigurationType().configurationFactories[0]
+        val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
+
+        // Default command is "test", no targets
+        assertEquals("cabal test", config.suggestedName())
+
+        // Command "run" with targets
+        config.options.command = "run"
+        config.options.targets = "my-executable"
+        assertEquals("cabal run my-executable", config.suggestedName())
+
+        // Command "build" without targets
+        config.options.command = "build"
+        config.options.targets = ""
+        assertEquals("cabal build", config.suggestedName())
+
+        // Command "bench" with targets
+        config.options.command = "bench"
+        config.options.targets = "my-bench"
+        assertEquals("cabal bench my-bench", config.suggestedName())
+
+        // Command "clean"
+        config.options.command = "clean"
+        config.options.targets = ""
+        assertEquals("cabal clean", config.suggestedName())
+
+        // Command with "cabal" already prefixing
+        config.options.command = "cabal test"
+        config.options.targets = "unit"
+        assertEquals("cabal test unit", config.suggestedName())
+
+        // Empty command falls back to "test"
+        config.options.command = ""
+        config.options.targets = ""
+        assertEquals("cabal test", config.suggestedName())
+    }
+
+    fun testIsGeneratedName() {
+        val factory = CabalRunConfigurationType().configurationFactories[0]
+        val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
+
+        // Matches suggestedName ("cabal test")
+        config.name = "cabal test"
+        assertTrue(config.isGeneratedName)
+
+        // Matches factory default name "Cabal"
+        config.name = "Cabal"
+        assertTrue(config.isGeneratedName)
+
+        // Matches "Unnamed" or empty
+        config.name = "Unnamed"
+        assertTrue(config.isGeneratedName)
+        config.name = ""
+        assertTrue(config.isGeneratedName)
+
+        // Custom name
+        config.name = "My Custom Configuration"
+        assertFalse(config.isGeneratedName)
+    }
 }

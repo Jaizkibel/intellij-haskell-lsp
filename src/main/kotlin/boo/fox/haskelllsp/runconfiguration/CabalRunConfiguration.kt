@@ -28,7 +28,27 @@ import java.nio.file.Paths
 
 class CabalRunConfiguration(
     project: Project?, factory: ConfigurationFactory?, name: String?
-) : RunConfigurationBase<CabalRunConfigurationOptions?>(project!!, factory, name) {
+) : LocatableConfigurationBase<CabalRunConfigurationOptions>(project!!, factory!!, name) {
+
+    override fun suggestedName(): String? {
+        val cmd = options.command?.trim()?.takeIf { it.isNotEmpty() } ?: "test"
+        val targets = options.targets?.trim()?.takeIf { it.isNotEmpty() }
+        val baseCmd = if (cmd.startsWith("cabal ")) cmd else "cabal $cmd"
+        return if (targets != null) {
+            "$baseCmd $targets"
+        } else {
+            baseCmd
+        }
+    }
+
+    override fun isGeneratedName(): Boolean {
+        val currentName = name
+        return currentName == suggestedName() ||
+                currentName.isNullOrEmpty() ||
+                currentName == "Cabal" ||
+                currentName == "cabal" ||
+                currentName == "Unnamed"
+    }
 
     public override fun getOptions(): CabalRunConfigurationOptions {
         return super.getOptions() as CabalRunConfigurationOptions
