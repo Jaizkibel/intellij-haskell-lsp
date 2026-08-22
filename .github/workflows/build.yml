@@ -37,7 +37,7 @@ jobs:
         sudo ln -s /usr/local/haskell/2.12.0.0/bin/haskell-language-server-wrapper /usr/local/bin/
 
     - name: Build with Gradle
-      run: ./gradlew build
+      run: ./gradlew build buildPlugin
 
     - name: Run tests with coverage
       run: ./gradlew jacocoTestReport
