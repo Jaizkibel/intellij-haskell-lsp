@@ -49,21 +49,18 @@ class CabalSettingsEditor(
 
     init {
         workingDirectoryField.addBrowseFolderListener(
-            "Select Working Directory",
-            "Select the working directory for Cabal execution",
             project,
             FileChooserDescriptorFactory.createSingleFolderDescriptor()
+                .withTitle("Select Working Directory")
+                .withDescription("Select the working directory for Cabal execution")
         )
 
         cabalExecutableField.addBrowseFolderListener(
-            "Select Cabal Executable",
-            "Select custom Cabal executable (leave empty for auto-detect)",
             project,
             FileChooserDescriptorFactory.createSingleFileNoJarsDescriptor()
+                .withTitle("Select Cabal Executable")
+                .withDescription("Select custom Cabal executable (leave empty for auto-detect)")
         )
-
-        cabalArgumentsField.dialogCaption = "Cabal Arguments"
-        testOptionsField.dialogCaption = "Test Options"
 
         myPanel = FormBuilder.createFormBuilder()
             .addLabeledComponent("Command:", commandTextField)

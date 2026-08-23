@@ -145,6 +145,11 @@
         <runConfigurationProducer implementation="boo.fox.haskelllsp.runconfiguration.CabalRunConfigurationProducer"/>
         <runLineMarkerContributor language="Haskell"
                                   implementationClass="boo.fox.haskelllsp.runconfiguration.HaskellRunLineMarkerContributor"/>
+        <moduleType id="HASKELL_MODULE"
+                    implementationClass="boo.fox.haskelllsp.project.HaskellModuleType"/>
+        <moduleBuilder implementation="boo.fox.haskelllsp.project.HaskellModuleBuilder"/>
+        <newProjectWizard.generator implementation="boo.fox.haskelllsp.project.wizard.HaskellNewProjectWizard"/>
+        <directoryProjectGenerator implementation="boo.fox.haskelllsp.project.HaskellDirectoryProjectGenerator"/>
     </extensions>
     <extensions defaultExtensionNs="com.redhat.devtools.lsp4ij">
         <server id="haskellLanguageServer"
@@ -161,9 +166,9 @@
                          serverId="haskellLanguageServer"
                          languageId="haskell"/>
     </extensions>
-<!--    <actions>-->
-<!--        <action id="Create.HaskellFile" class="boo.fox.haskelllsp.CreateHaskellFileAction" text="Haskell File" description="Create a new Haskell file"> &lt;!&ndash; TODO: change to haskell icon? &ndash;&gt;-->
-<!--            <add-to-group group-id="NewGroup" anchor="before" relative-to-action="NewXml" />-->
-<!--        </action>-->
-<!--    </actions>-->
+    <actions>
+        <action id="Create.HaskellFile" class="boo.fox.haskelllsp.CreateHaskellFileAction" text="Haskell File" description="Create a new Haskell file">
+            <add-to-group group-id="NewGroup" anchor="before" relative-to-action="NewXml" />
+        </action>
+    </actions>
 </idea-plugin>

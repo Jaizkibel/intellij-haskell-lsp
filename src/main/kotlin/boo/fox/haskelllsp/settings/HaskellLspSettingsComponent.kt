@@ -1,6 +1,6 @@
 package boo.fox.haskelllsp.settings
 
-import com.intellij.openapi.fileChooser.FileChooserDescriptor
+import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
 import com.intellij.openapi.ui.TextFieldWithBrowseButton
 import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.FormBuilder
@@ -13,17 +13,17 @@ class HaskellLspSettingsComponent {
 
     init {
         hlsPathField.addBrowseFolderListener(
-            "Select Haskell Language Server Path",
-            "Choose the path to haskell-language-server-wrapper",
             null,
-            FileChooserDescriptor(true, false, false, false, false, false)
+            FileChooserDescriptorFactory.createSingleFileNoJarsDescriptor()
+                .withTitle("Select Haskell Language Server Path")
+                .withDescription("Choose the path to haskell-language-server-wrapper")
         )
         
         cabalPathField.addBrowseFolderListener(
-            "Select Cabal Executable Path",
-            "Choose the path to cabal executable",
             null,
-            FileChooserDescriptor(true, false, false, false, false, false)
+            FileChooserDescriptorFactory.createSingleFileNoJarsDescriptor()
+                .withTitle("Select Cabal Executable Path")
+                .withDescription("Choose the path to cabal executable")
         )
 
         // Set default placeholder text

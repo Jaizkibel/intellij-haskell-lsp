@@ -50,3 +50,6 @@ bin/
 
 ### Kotlin ###
 .kotlin/
+
+.claude/
+.codex

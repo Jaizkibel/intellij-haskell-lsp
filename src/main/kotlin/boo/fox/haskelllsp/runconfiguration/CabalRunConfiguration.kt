@@ -15,6 +15,7 @@ import com.intellij.execution.runners.ExecutionEnvironmentBuilder
 import com.intellij.execution.runners.ProgramRunner
 import com.intellij.execution.testframework.sm.SMTestRunnerConnectionUtil
 import com.intellij.execution.testframework.sm.runner.history.actions.AbstractImportTestsAction.ImportRunProfile
+import com.intellij.execution.wsl.WSLCommandLineOptions
 import com.intellij.openapi.options.SettingsEditor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
@@ -115,7 +116,7 @@ class CabalRunConfiguration(
                 val xmlFile = FileUtilRt.createTempFile("cabal-test-", ".xml", true)
                 tastyAntXmlFile = xmlFile
                 val xmlPath = if (wslInfo != null) {
-                    wslInfo.distribution.getWslPath(xmlFile.absolutePath) ?: xmlFile.absolutePath
+                    wslInfo.distribution.getWslPath(Paths.get(xmlFile.absolutePath)) ?: xmlFile.absolutePath
                 } else {
                     xmlFile.absolutePath
                 }
@@ -153,12 +154,15 @@ class CabalRunConfiguration(
                 val wslInfo = WslSupport.detectWsl(workDir)
 
                 val processHandler = if (wslInfo != null) {
-                    val wslWorkDir = wslInfo.distribution.getWslPath(workDir)
+                    val wslWorkDir = wslInfo.distribution.getWslPath(Paths.get(workDir))
+                    val wslOptions = WSLCommandLineOptions()
+                    if (wslWorkDir != null) {
+                        wslOptions.setRemoteWorkingDirectory(wslWorkDir)
+                    }
                     val patchedCommandLine = wslInfo.distribution.patchCommandLine(
                         commandLine,
                         project,
-                        wslWorkDir,
-                        false
+                        wslOptions
                     )
                     ProcessHandlerFactory.getInstance().createColoredProcessHandler(patchedCommandLine)
                 } else {
@@ -190,7 +194,7 @@ class CabalRunConfiguration(
                         TestFramework.TastyAntXml -> {
                             val xmlFile = tastyXmlFile
                             if (xmlFile != null) {
-                                processHandler.addProcessListener(object : ProcessAdapter() {
+                                processHandler.addProcessListener(object : ProcessListener {
                                     override fun processTerminated(event: ProcessEvent) {
                                         if (xmlFile.exists()) {
                                             val vFile = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(xmlFile)
