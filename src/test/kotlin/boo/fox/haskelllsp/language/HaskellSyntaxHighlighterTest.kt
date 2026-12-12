@@ -94,6 +94,16 @@ class HaskellSyntaxHighlighterTest {
     }
 
     @Test
+    fun testConstructorFallsBackToAColoredAttribute() {
+        // Several bundled color schemes (e.g. Dark) leave CLASS_NAME uncolored, which used to
+        // make all types and constructors render as plain text in the editor.
+        assertSame(
+            com.intellij.openapi.editor.DefaultLanguageHighlighterColors.INSTANCE_FIELD,
+            HaskellSyntaxHighlighter.Constructor.fallbackAttributeKey
+        )
+    }
+
+    @Test
     fun testOperatorsAndReservedSymbols() {
         val reservedSymbols = listOf(
             HaskellTypes.HS_COLON_COLON,

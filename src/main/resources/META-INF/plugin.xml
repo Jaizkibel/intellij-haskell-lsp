@@ -172,6 +172,8 @@
         <languageMapping language="Haskell"
                          serverId="haskellLanguageServer"
                          languageId="haskell"/>
+        <semanticTokensColorsProvider serverId="haskellLanguageServer"
+                                      class="boo.fox.haskelllsp.language.HaskellSemanticTokensColorsProvider"/>
     </extensions>
     <actions>
         <action id="Create.HaskellFile" class="boo.fox.haskelllsp.CreateHaskellFileAction" text="Haskell File" description="Create a new Haskell file">

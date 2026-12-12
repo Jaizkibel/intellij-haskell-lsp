@@ -29,7 +29,9 @@ class HaskellSyntaxHighlighter : SyntaxHighlighterBase() {
         val Semicolon: TextAttributesKey = createTextAttributesKey("HS_SEMICOLON", DefaultLanguageHighlighterColors.SEMICOLON)
         val Dot: TextAttributesKey = createTextAttributesKey("HS_DOT", DefaultLanguageHighlighterColors.DOT)
         val Variable: TextAttributesKey = createTextAttributesKey("HS_VARIABLE", DefaultLanguageHighlighterColors.IDENTIFIER)
-        val Constructor: TextAttributesKey = createTextAttributesKey("HS_CONSTRUCTOR", DefaultLanguageHighlighterColors.CLASS_NAME)
+        // CLASS_NAME is intentionally left without a color by several bundled schemes (e.g. the
+        // default Dark scheme), which made all type/constructor tokens render as plain text.
+        val Constructor: TextAttributesKey = createTextAttributesKey("HS_CONSTRUCTOR", DefaultLanguageHighlighterColors.INSTANCE_FIELD)
         val Operator: TextAttributesKey = createTextAttributesKey("HS_OPERATOR", DefaultLanguageHighlighterColors.OPERATION_SIGN)
         val ReservedSymbol: TextAttributesKey = createTextAttributesKey("HS_SYMBOL", DefaultLanguageHighlighterColors.PREDEFINED_SYMBOL)
         val Pragma: TextAttributesKey = createTextAttributesKey("HS_PRAGMA", DefaultLanguageHighlighterColors.METADATA)
