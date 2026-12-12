@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "boo.fox"
-version = "1.5.1"
+version = "1.5.2a"
 
 repositories {
     mavenCentral()
@@ -34,12 +34,12 @@ dependencies {
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(25)
 }
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(17))
+        languageVersion.set(JavaLanguageVersion.of(25))
     }
 }
 
