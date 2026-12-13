@@ -11,7 +11,7 @@ plugins {
 }
 
 group = "boo.fox"
-version = "1.5.3a"
+version = "1.5.5a"
 
 repositories {
     mavenCentral()
@@ -28,7 +28,7 @@ dependencies {
         // platform-testRunner bundled plugin; platform plugin 2.20.1 no longer pulls
         // them in transitively, so declare the modules explicitly.
         bundledModules("intellij.platform.smRunner", "intellij.platform.testRunner")
-        plugin("com.redhat.devtools.lsp4ij:0.13.0")
+        plugin("com.redhat.devtools.lsp4ij:0.21.0")
         pluginVerifier()
         zipSigner()
         testFrameworks(TestFrameworkType.Platform, TestFrameworkType.JUnit5, TestFrameworkType.JUnit5CodeInsight)

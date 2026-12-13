@@ -4,6 +4,7 @@ import com.intellij.execution.lineMarker.ExecutorAction
 import com.intellij.execution.lineMarker.RunLineMarkerContributor
 import com.intellij.icons.AllIcons
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFile
 import com.intellij.psi.impl.source.tree.LeafPsiElement
 
 class HaskellRunLineMarkerContributor : RunLineMarkerContributor() {
@@ -18,15 +19,23 @@ class HaskellRunLineMarkerContributor : RunLineMarkerContributor() {
         val fileName = containingFile.name
         if (!fileName.endsWith(".hs") && !fileName.endsWith(".lhs")) return null
 
-        // Check if this element is part of a main function definition
-        val parent = element.parent ?: return null
-        val parentText = parent.text
-        if (parentText.startsWith("main") && (parentText.contains("=") || parentText.contains("::"))) {
-            val actions = ExecutorAction.getActions(0)
-            return Info(
-                AllIcons.RunConfigurations.TestState.Run,
-                actions
-            ) { "Run 'Cabal'" }
+        // The `main` token sits several levels below its declaration
+        // (varid -> q_name -> ... -> type_signature/expression), whose text
+        // starts with `main` and contains `=` (definition) or `::` (signature).
+        // Walk up to (but not into) the file looking for that declaration;
+        // stopping below the file avoids matching a mere usage of `main`
+        // in a file that itself starts with a `main` declaration.
+        var ancestor: PsiElement? = element.parent
+        while (ancestor != null && ancestor !is PsiFile) {
+            val ancestorText = ancestor.text.trimStart()
+            if (ancestorText.startsWith("main") && (ancestorText.contains("=") || ancestorText.contains("::"))) {
+                val actions = ExecutorAction.getActions(0)
+                return Info(
+                    AllIcons.RunConfigurations.TestState.Run,
+                    actions
+                ) { "Run/Debug 'Cabal'" }
+            }
+            ancestor = ancestor.parent
         }
 
         return null

@@ -12,6 +12,8 @@ object HaskellToolResolver {
     private val LOG = logger<HaskellToolResolver>()
     const val CABAL_EXECUTABLE_NAME_UNIX = "cabal"
     const val CABAL_EXECUTABLE_NAME_WIN = "cabal.exe"
+    const val HDB_EXECUTABLE_NAME_UNIX = "hdb"
+    const val HDB_EXECUTABLE_NAME_WIN = "hdb.exe"
     const val HLS_WRAPPER_NAME = "haskell-language-server-wrapper"
     const val HLS_DIRECT_NAME = "haskell-language-server"
 
@@ -69,6 +71,11 @@ object HaskellToolResolver {
 
     fun findCabal(workDir: String? = null, customPath: String? = null): String? {
         val exeName = if (SystemInfo.isWindows) CABAL_EXECUTABLE_NAME_WIN else CABAL_EXECUTABLE_NAME_UNIX
+        return findExecutable(exeName, workDir, customPath)
+    }
+
+    fun findHdb(workDir: String? = null, customPath: String? = null): String? {
+        val exeName = if (SystemInfo.isWindows) HDB_EXECUTABLE_NAME_WIN else HDB_EXECUTABLE_NAME_UNIX
         return findExecutable(exeName, workDir, customPath)
     }
 

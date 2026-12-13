@@ -14,6 +14,7 @@ class HaskellLspSettingsTest {
         val settings = HaskellLspSettings()
         assertEquals("", settings.hlsPath)
         assertEquals("", settings.cabalPath)
+        assertEquals("", settings.hdbPath)
     }
     
     @Test
@@ -21,14 +22,17 @@ class HaskellLspSettingsTest {
         val originalSettings = HaskellLspSettings()
         originalSettings.hlsPath = "/usr/bin/haskell-language-server-wrapper"
         originalSettings.cabalPath = "/usr/bin/cabal"
+        originalSettings.hdbPath = "/usr/bin/hdb"
         assertEquals("/usr/bin/haskell-language-server-wrapper", originalSettings.hlsPath)
         assertEquals("/usr/bin/cabal", originalSettings.cabalPath)
-        
+        assertEquals("/usr/bin/hdb", originalSettings.hdbPath)
+
         // Test loading state (simulate what happens when settings are loaded)
         val newSettings = HaskellLspSettings()
         newSettings.loadState(originalSettings)
         assertEquals(originalSettings.hlsPath, newSettings.hlsPath)
         assertEquals(originalSettings.cabalPath, newSettings.cabalPath)
+        assertEquals(originalSettings.hdbPath, newSettings.hdbPath)
     }
     
     @Test

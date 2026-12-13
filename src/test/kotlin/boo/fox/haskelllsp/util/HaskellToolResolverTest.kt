@@ -64,6 +64,39 @@ class HaskellToolResolverTest {
     }
 
     @Test
+    fun testFindHdbCustomPathDirectExecutable() {
+        val tempFile = File.createTempFile("fake-hdb", "")
+        tempFile.setExecutable(true)
+        tempFile.deleteOnExit()
+
+        val resolved = HaskellToolResolver.findHdb(customPath = tempFile.absolutePath)
+        assertEquals(tempFile.absolutePath, resolved)
+    }
+
+    @Test
+    fun testFindHdbCustomPathDirectoryContainingExecutable() {
+        val tempDir = createTempDirectory("fake-hdb-bin").toFile()
+        val fakeHdb = File(tempDir, HaskellToolResolver.HDB_EXECUTABLE_NAME_UNIX)
+        fakeHdb.createNewFile()
+        fakeHdb.setExecutable(true)
+        fakeHdb.deleteOnExit()
+        tempDir.deleteOnExit()
+
+        val resolved = HaskellToolResolver.findExecutable(
+            HaskellToolResolver.HDB_EXECUTABLE_NAME_UNIX,
+            customPath = tempDir.absolutePath
+        )
+        assertEquals(fakeHdb.absolutePath, resolved)
+    }
+
+    @Test
+    fun testFindHdbInvalidCustomPathDoesNotThrow() {
+        val resolved = HaskellToolResolver.findHdb(customPath = "/nonexistent/hdb/path/12345")
+        // On machines without hdb this is null; must not throw either way.
+        assertTrue(resolved == null || File(resolved).exists())
+    }
+
+    @Test
     fun testInvalidCustomPathFallsBack() {
         // When an invalid custom path is provided, it falls back to discovery
         val resolved = HaskellToolResolver.findCabal(customPath = "/nonexistent/cabal/path/12345")

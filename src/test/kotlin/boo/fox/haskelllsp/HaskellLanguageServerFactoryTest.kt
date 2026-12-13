@@ -30,10 +30,17 @@ class HaskellLanguageServerFactoryTest {
         val connectionProvider = factory.createConnectionProvider(project)
         assertNotNull(connectionProvider)
         assertTrue(connectionProvider is HaskellLanguageServer)
-        
+
         val languageClient = factory.createLanguageClient(project)
-        assertNotNull(languageClient)
-        assertTrue(languageClient is HaskellLanguageClient)
+        try {
+            assertNotNull(languageClient)
+            assertTrue(languageClient is HaskellLanguageClient)
+        } finally {
+            // LSP4IJ >= 0.19 registers a SettingsLanguageListener in the global
+            // settings on client creation; the manager disposes clients in
+            // production, so dispose manually here to avoid leaking the project.
+            languageClient.dispose()
+        }
     }
     
     @Test

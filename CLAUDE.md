@@ -78,7 +78,7 @@ Wraps `cabal test` execution and parses output for IntelliJ's test tree. Support
 | IntelliJ Platform | `IntellijIdea 2026.3` (build 263) | Plugin SDK (`sinceBuild=251`, no upper bound) |
 | IntelliJ Platform Gradle Plugin | `2.20.1` | Build/test/run/verifier tasks; includes the `grammarkit` subplugin |
 | GrammarKit | `2023.3.4` (via `org.jetbrains.intellij.platform.grammarkit` 2.20.1) | Lexer/parser generation (standalone `org.jetbrains.grammarkit` plugin is archived) |
-| LSP4IJ | `0.13.0` | LSP protocol adapter |
+| LSP4IJ | `0.21.0` | LSP/DAP protocol adapter (DAP support used for `hdb` debugging; 0.19.3+ required for the 2026.1+ split-debugger API, 0.19.4+ for the 2026.2 inlay-hints class move, 0.21.0 for 2026.2 disassembly-view/disposer fixes) |
 | Kotlin | `2.4.21` | Implementation language (`kotlin-test-junit5` for tests) |
 | JUnit Jupiter | `6.1.3` (via `junit-bom`) | Test framework (Jupiter only, no Vintage) |
 | JaCoCo | `0.8.16` | Test coverage |

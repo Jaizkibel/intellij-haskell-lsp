@@ -14,6 +14,7 @@ class HaskellLspSettingsComponentTest {
         assertNotNull(component.panel)
         assertEquals("", component.getHlsPath()) // Should return empty string for actual value
         assertEquals("", component.getCabalPath())
+        assertEquals("", component.getHdbPath())
     }
     
     @Test
@@ -52,5 +53,18 @@ class HaskellLspSettingsComponentTest {
         val complexPath = "/home/user/.ghcup/bin/cabal"
         component.setCabalPath(complexPath)
         assertEquals(complexPath, component.getCabalPath())
+    }
+
+    @Test
+    fun testHdbPathSetting() {
+        val component = HaskellLspSettingsComponent()
+
+        assertEquals("", component.getHdbPath())
+
+        component.setHdbPath("/home/user/.cabal/bin/hdb")
+        assertEquals("/home/user/.cabal/bin/hdb", component.getHdbPath())
+
+        component.setHdbPath("")
+        assertEquals("", component.getHdbPath())
     }
 }

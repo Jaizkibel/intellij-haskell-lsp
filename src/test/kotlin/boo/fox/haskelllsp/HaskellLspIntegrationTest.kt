@@ -59,7 +59,13 @@ class HaskellLspIntegrationTest {
             assertTrue(connection2 is HaskellLanguageServer)
             
             val client = factory2.createLanguageClient(project)
-            assertTrue(client is HaskellLanguageClient)
+            try {
+                assertTrue(client is HaskellLanguageClient)
+            } finally {
+                // Dispose manually: LSP4IJ >= 0.19 registers a global settings
+                // listener on client creation (see HaskellLanguageServerFactoryTest).
+                client.dispose()
+            }
         } finally {
             // Restore original settings
             settings.hlsPath = originalPath

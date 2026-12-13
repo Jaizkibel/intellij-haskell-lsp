@@ -9,6 +9,7 @@ import javax.swing.JPanel
 class HaskellLspSettingsComponent {
     private val hlsPathField = TextFieldWithBrowseButton()
     private val cabalPathField = TextFieldWithBrowseButton()
+    private val hdbPathField = TextFieldWithBrowseButton()
     val panel: JPanel
 
     init {
@@ -26,16 +27,26 @@ class HaskellLspSettingsComponent {
                 .withDescription("Choose the path to cabal executable")
         )
 
+        hdbPathField.addBrowseFolderListener(
+            null,
+            FileChooserDescriptorFactory.createSingleFileNoJarsDescriptor()
+                .withTitle("Select Haskell Debugger Path")
+                .withDescription("Choose the path to hdb executable")
+        )
+
         // Set default placeholder text
         hlsPathField.text = DEFAULT_DISPLAY_TEXT
         cabalPathField.text = DEFAULT_DISPLAY_TEXT
-        
+        hdbPathField.text = DEFAULT_DISPLAY_TEXT
+
         setupPlaceholderFocusListener(hlsPathField)
         setupPlaceholderFocusListener(cabalPathField)
+        setupPlaceholderFocusListener(hdbPathField)
 
         panel = FormBuilder.createFormBuilder()
             .addLabeledComponent(JBLabel("Haskell Language Server path:"), hlsPathField)
             .addLabeledComponent(JBLabel("Cabal executable path:"), cabalPathField)
+            .addLabeledComponent(JBLabel("Haskell Debugger (hdb) path:"), hdbPathField)
             .addComponentFillVertically(JPanel(), 0)
             .panel
     }
@@ -68,6 +79,13 @@ class HaskellLspSettingsComponent {
 
     fun setCabalPath(path: String) {
         cabalPathField.text = if (path.isEmpty()) DEFAULT_DISPLAY_TEXT else path
+    }
+
+    fun getHdbPath(): String =
+        if (hdbPathField.text == DEFAULT_DISPLAY_TEXT) "" else hdbPathField.text
+
+    fun setHdbPath(path: String) {
+        hdbPathField.text = if (path.isEmpty()) DEFAULT_DISPLAY_TEXT else path
     }
     
     companion object {
