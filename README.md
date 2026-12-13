@@ -35,5 +35,7 @@ Set breakpoints by clicking the editor gutter; they bind when the session starts
 
 Note: debugging uses `hdb`'s internal interpreter, so the debuggee's stdin is not interactive (stdout/stderr still appear in the console). The gutter Debug action only appears next to a `main` definition (`main = …` or `main :: …`).
 
+![Screenshot](assets/debugger.png)
+
 ## Acknowledgements
 Syntax Highlighting is loosely based around [intellij-haskell](https://github.com/rikvdkleij/intellij-haskell)'s Lexer/Parser and [The Haskell 98 Report](https://www.haskell.org/onlinereport/syntax-iso.html).
