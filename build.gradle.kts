@@ -31,15 +31,11 @@ dependencies {
         plugin("com.redhat.devtools.lsp4ij:0.13.0")
         pluginVerifier()
         zipSigner()
-        testFramework(TestFrameworkType.Platform)
+        testFrameworks(TestFrameworkType.Platform, TestFrameworkType.JUnit5, TestFrameworkType.JUnit5CodeInsight)
     }
     testImplementation(kotlin("test-junit5"))
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
-    // IntelliJ platform tests (BasePlatformTestCase & co.) are still JUnit 3/4 based;
-    // Vintage (part of the JUnit 6 release train) runs them on the JUnit Platform and
-    // brings junit:junit onto the test compile classpath for their legacy imports.
-    testImplementation("org.junit.vintage:junit-vintage-engine")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.jacoco:org.jacoco.core:0.8.16")
 }

@@ -1,18 +1,22 @@
 package boo.fox.haskelllsp.settings
 
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.testFramework.junit5.TestApplication
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.assertNotNull
 
-class HaskellLspSettingsTest : BasePlatformTestCase() {
+@TestApplication
+class HaskellLspSettingsTest {
     
+    @Test
     fun testSettingsDefaults() {
         val settings = HaskellLspSettings()
         assertEquals("", settings.hlsPath)
         assertEquals("", settings.cabalPath)
     }
     
+    @Test
     fun testSettingsPersistence() {
         val originalSettings = HaskellLspSettings()
         originalSettings.hlsPath = "/usr/bin/haskell-language-server-wrapper"
@@ -27,6 +31,7 @@ class HaskellLspSettingsTest : BasePlatformTestCase() {
         assertEquals(originalSettings.cabalPath, newSettings.cabalPath)
     }
     
+    @Test
     fun testSettingsStateCopy() {
         val originalSettings = HaskellLspSettings()
         originalSettings.hlsPath = "/custom/path/hls"
@@ -40,6 +45,7 @@ class HaskellLspSettingsTest : BasePlatformTestCase() {
         assertTrue(originalSettings !== copiedSettings)
     }
     
+    @Test
     fun testGetInstance() {
         val instance = HaskellLspSettings.getInstance()
         assertNotNull(instance)

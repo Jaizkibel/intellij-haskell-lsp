@@ -1,11 +1,14 @@
 package boo.fox.haskelllsp.settings
 
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.testFramework.junit5.TestApplication
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
-class HaskellLspSettingsComponentTest : BasePlatformTestCase() {
+@TestApplication
+class HaskellLspSettingsComponentTest {
     
+    @Test
     fun testComponentCreation() {
         val component = HaskellLspSettingsComponent()
         assertNotNull(component.panel)
@@ -13,6 +16,7 @@ class HaskellLspSettingsComponentTest : BasePlatformTestCase() {
         assertEquals("", component.getCabalPath())
     }
     
+    @Test
     fun testHlsPathSetting() {
         val component = HaskellLspSettingsComponent()
         
@@ -33,6 +37,7 @@ class HaskellLspSettingsComponentTest : BasePlatformTestCase() {
         assertEquals(complexPath, component.getHlsPath())
     }
 
+    @Test
     fun testCabalPathSetting() {
         val component = HaskellLspSettingsComponent()
         

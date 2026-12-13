@@ -2,10 +2,17 @@ package boo.fox.haskelllsp.runconfiguration
 
 import com.intellij.execution.process.ProcessOutputType
 import com.intellij.execution.testframework.sm.runner.SMTRunnerConsoleProperties
-import com.intellij.testFramework.LightPlatformTestCase
+import com.intellij.platform.testFramework.junit5.codeInsight.fixture.codeInsightProjectFixture
+import com.intellij.testFramework.junit5.TestApplication
 import jetbrains.buildServer.messages.serviceMessages.*
+import org.junit.jupiter.api.Test
+import kotlin.test.assertTrue
 
-class CabalTestOutputToGeneralTestEventsConverterTest : LightPlatformTestCase() {
+@TestApplication
+class CabalTestOutputToGeneralTestEventsConverterTest {
+
+    private val projectFixture = codeInsightProjectFixture()
+    private val project by projectFixture
 
     private class RecordingVisitor : ServiceMessageVisitor {
         val events = mutableListOf<String>()
@@ -59,6 +66,7 @@ class CabalTestOutputToGeneralTestEventsConverterTest : LightPlatformTestCase() 
         return Pair(converter, visitor)
     }
 
+    @Test
     fun testHspecSpecdocOutput() {
         val (converter, visitor) = createConverter()
 
@@ -95,6 +103,7 @@ class CabalTestOutputToGeneralTestEventsConverterTest : LightPlatformTestCase() 
         assertTrue(visitor.events.contains("SUITE_FINISH:my-spec"))
     }
 
+    @Test
     fun testHspecAsciiOutput() {
         val (converter, visitor) = createConverter()
 
@@ -116,6 +125,7 @@ class CabalTestOutputToGeneralTestEventsConverterTest : LightPlatformTestCase() 
         assertTrue(visitor.events.contains("SUITE_FINISH:ascii-test"))
     }
 
+    @Test
     fun testTastyConsoleOutput() {
         val (converter, visitor) = createConverter()
 
@@ -144,6 +154,7 @@ class CabalTestOutputToGeneralTestEventsConverterTest : LightPlatformTestCase() 
         assertTrue(visitor.events.contains("SUITE_FINISH:tasty-suite"))
     }
 
+    @Test
     fun testChunkedStreamingBuffer() {
         val (converter, visitor) = createConverter()
 
@@ -159,6 +170,7 @@ class CabalTestOutputToGeneralTestEventsConverterTest : LightPlatformTestCase() 
         assertTrue(visitor.events.contains("SUITE_FINISH:streaming-test"))
     }
 
+    @Test
     fun testAnsiEscapeStripping() {
         val (converter, visitor) = createConverter()
 

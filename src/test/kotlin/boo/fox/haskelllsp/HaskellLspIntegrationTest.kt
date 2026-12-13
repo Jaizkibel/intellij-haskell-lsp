@@ -1,12 +1,19 @@
 package boo.fox.haskelllsp
 
 import boo.fox.haskelllsp.settings.HaskellLspSettings
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.platform.testFramework.junit5.codeInsight.fixture.codeInsightProjectFixture
+import com.intellij.testFramework.junit5.TestApplication
+import org.junit.jupiter.api.Test
 import java.io.File
 import kotlin.test.assertTrue
 
-class HaskellLspIntegrationTest : BasePlatformTestCase() {
+@TestApplication
+class HaskellLspIntegrationTest {
+
+    private val projectFixture = codeInsightProjectFixture()
+    private val project by projectFixture
     
+    @Test
     fun testSettingsIntegrationWithLanguageServer() {
         val settings = HaskellLspSettings.getInstance()
         
@@ -30,6 +37,7 @@ class HaskellLspIntegrationTest : BasePlatformTestCase() {
         assertTrue(true) // Should not crash
     }
     
+    @Test
     fun testFactoryWithDifferentSettings() {
         val settings = HaskellLspSettings.getInstance()
         val originalPath = settings.hlsPath

@@ -1,22 +1,30 @@
 package boo.fox.haskelllsp
 
 import boo.fox.haskelllsp.settings.HaskellLspSettings
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.platform.testFramework.junit5.codeInsight.fixture.codeInsightProjectFixture
+import com.intellij.testFramework.junit5.TestApplication
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-class HaskellLanguageServerFactoryTest : BasePlatformTestCase() {
-    
+@TestApplication
+class HaskellLanguageServerFactoryTest {
+
+    private val projectFixture = codeInsightProjectFixture()
+    private val project by projectFixture
+
     private lateinit var settings: HaskellLspSettings
-    
-    override fun setUp() {
-        super.setUp()
+
+    @BeforeEach
+    fun setUp() {
         settings = HaskellLspSettings.getInstance()
         settings.hlsPath = ""
     }
     
+    @Test
     fun testFactoryCreation() {
         val factory = HaskellLanguageServerFactory()
         val connectionProvider = factory.createConnectionProvider(project)
@@ -28,6 +36,7 @@ class HaskellLanguageServerFactoryTest : BasePlatformTestCase() {
         assertTrue(languageClient is HaskellLanguageClient)
     }
     
+    @Test
     fun testHaskellLanguageServerWithValidConfiguredPath() {
         // Create a temporary executable file
         val tempFile = File.createTempFile("hls-test", "")
@@ -43,6 +52,7 @@ class HaskellLanguageServerFactoryTest : BasePlatformTestCase() {
         assertTrue(true)
     }
     
+    @Test
     fun testHaskellLanguageServerWithInvalidConfiguredPath() {
         settings.hlsPath = "/nonexistent/path/to/hls"
         
@@ -55,6 +65,7 @@ class HaskellLanguageServerFactoryTest : BasePlatformTestCase() {
         assertTrue(true)
     }
     
+    @Test
     fun testHaskellLanguageServerWithEmptyConfiguredPath() {
         settings.hlsPath = ""
         
@@ -68,11 +79,13 @@ class HaskellLanguageServerFactoryTest : BasePlatformTestCase() {
         assertTrue(true) // Test passes if no exception is thrown
     }
     
+    @Test
     fun testHlsExecutableName() {
         // Test that the executable name is correctly determined
         assertEquals("haskell-language-server-wrapper", HaskellLanguageServer.HLS_EXECUTABLE_NAME)
     }
 
+    @Test
     fun testHaskellLanguageServerFindsExecutableInExtraPath() {
         // Simulate HLS installed in ~/.ghcup/bin (common when IDEA launched from desktop shortcut)
         val fakeGhcupBin = createTempDirectory("ghcup-bin")

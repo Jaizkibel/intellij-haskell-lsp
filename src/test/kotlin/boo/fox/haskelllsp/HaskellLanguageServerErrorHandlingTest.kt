@@ -1,23 +1,29 @@
 package boo.fox.haskelllsp
 
 import boo.fox.haskelllsp.settings.HaskellLspSettings
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import com.intellij.util.EnvironmentUtil
+import com.intellij.platform.testFramework.junit5.codeInsight.fixture.codeInsightProjectFixture
+import com.intellij.testFramework.junit5.TestApplication
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 
 import java.io.File
-import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-class HaskellLanguageServerErrorHandlingTest : BasePlatformTestCase() {
-    
+@TestApplication
+class HaskellLanguageServerErrorHandlingTest {
+
+    private val projectFixture = codeInsightProjectFixture()
+    private val project by projectFixture
+
     private lateinit var settings: HaskellLspSettings
-    
-    override fun setUp() {
-        super.setUp()
+
+    @BeforeEach
+    fun setUp() {
         settings = HaskellLspSettings.getInstance()
         settings.hlsPath = ""
     }
     
+    @Test
     fun testErrorHandlingWithNonExistentConfiguredPath() {
         settings.hlsPath = "/completely/nonexistent/path/haskell-language-server-wrapper"
         
@@ -28,6 +34,7 @@ class HaskellLanguageServerErrorHandlingTest : BasePlatformTestCase() {
         assertTrue(true)
     }
     
+    @Test
     fun testErrorHandlingWithNonExecutableConfiguredPath() {
         // Create a file that exists but is not executable
         val tempFile = File.createTempFile("non-executable-hls", "")
@@ -43,6 +50,7 @@ class HaskellLanguageServerErrorHandlingTest : BasePlatformTestCase() {
         assertTrue(true)
     }
     
+    @Test
     fun testFallbackToPathWhenConfiguredPathInvalid() {
         // Set invalid configured path
         settings.hlsPath = "/invalid/path"
@@ -56,6 +64,7 @@ class HaskellLanguageServerErrorHandlingTest : BasePlatformTestCase() {
         assertTrue(true) // Test passes if no exception is thrown
     }
     
+    @Test
     fun testEmptyPathAndNoPathFallback() {
         settings.hlsPath = ""
         
@@ -66,6 +75,7 @@ class HaskellLanguageServerErrorHandlingTest : BasePlatformTestCase() {
         assertTrue(true) // Test passes if no exception is thrown
     }
     
+    @Test
     fun testNullPathAndNoPathFallback() {
         settings.hlsPath = ""
         

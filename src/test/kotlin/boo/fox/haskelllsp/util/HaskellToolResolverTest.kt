@@ -1,11 +1,17 @@
 package boo.fox.haskelllsp.util
 
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import org.junit.jupiter.api.Test
 import java.io.File
 import kotlin.io.path.createTempDirectory
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-class HaskellToolResolverTest : BasePlatformTestCase() {
+class HaskellToolResolverTest {
 
+    @Test
     fun testJsonParserFlatMap() {
         val json = """
         {
@@ -25,6 +31,7 @@ class HaskellToolResolverTest : BasePlatformTestCase() {
         assertEquals("", map["EMPTY"])
     }
 
+    @Test
     fun testJsonParserEmptyOrInvalid() {
         val empty = HaskellToolResolver.parseFlatJsonStringMap("{}")
         assertTrue(empty.isEmpty())
@@ -33,6 +40,7 @@ class HaskellToolResolverTest : BasePlatformTestCase() {
         assertTrue(invalid.isEmpty())
     }
 
+    @Test
     fun testCustomPathDirectExecutable() {
         val tempFile = File.createTempFile("fake-cabal", "")
         tempFile.setExecutable(true)
@@ -42,6 +50,7 @@ class HaskellToolResolverTest : BasePlatformTestCase() {
         assertEquals(tempFile.absolutePath, resolved)
     }
 
+    @Test
     fun testCustomPathDirectoryContainingExecutable() {
         val tempDir = createTempDirectory("fake-bin").toFile()
         val fakeCabal = File(tempDir, "cabal")
@@ -54,6 +63,7 @@ class HaskellToolResolverTest : BasePlatformTestCase() {
         assertEquals(fakeCabal.absolutePath, resolved)
     }
 
+    @Test
     fun testInvalidCustomPathFallsBack() {
         // When an invalid custom path is provided, it falls back to discovery
         val resolved = HaskellToolResolver.findCabal(customPath = "/nonexistent/cabal/path/12345")
@@ -61,21 +71,23 @@ class HaskellToolResolverTest : BasePlatformTestCase() {
         assertTrue(true)
     }
 
+    @Test
     fun testSearchPathsContainStandardDirectories() {
         val paths = HaskellToolResolver.getSearchPaths()
-        assertTrue("Search paths should not be empty", paths.isNotEmpty())
+        assertTrue(paths.isNotEmpty(), "Search paths should not be empty")
 
         val home = System.getProperty("user.home") ?: ""
         if (home.isNotEmpty()) {
-            assertTrue("Should contain .ghcup/bin", paths.contains("$home/.ghcup/bin"))
-            assertTrue("Should contain .cabal/bin", paths.contains("$home/.cabal/bin"))
-            assertTrue("Should contain .local/bin", paths.contains("$home/.local/bin"))
-            assertTrue("Should contain .nix-profile/bin", paths.contains("$home/.nix-profile/bin"))
+            assertTrue(paths.contains("$home/.ghcup/bin"), "Should contain .ghcup/bin")
+            assertTrue(paths.contains("$home/.cabal/bin"), "Should contain .cabal/bin")
+            assertTrue(paths.contains("$home/.local/bin"), "Should contain .local/bin")
+            assertTrue(paths.contains("$home/.nix-profile/bin"), "Should contain .nix-profile/bin")
         }
 
-        assertTrue("Should contain /usr/local/bin or /usr/bin", paths.contains("/usr/local/bin") || paths.contains("/usr/bin"))
+        assertTrue(paths.contains("/usr/local/bin") || paths.contains("/usr/bin"), "Should contain /usr/local/bin or /usr/bin")
     }
 
+    @Test
     fun testHasDirenvConfig() {
         val tempDir = createTempDirectory("direnv-project").toFile()
         val envrc = File(tempDir, ".envrc")
@@ -87,6 +99,7 @@ class HaskellToolResolverTest : BasePlatformTestCase() {
         assertFalse(HaskellToolResolver.hasDirenvConfig(tempDir.parent))
     }
 
+    @Test
     fun testRockyHavenResolution() {
         val workDir = "/home/rocko/Dev/rocky-haven"
         if (File(workDir).exists()) {
