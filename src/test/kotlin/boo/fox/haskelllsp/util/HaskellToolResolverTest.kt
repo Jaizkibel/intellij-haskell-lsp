@@ -2,10 +2,7 @@ package boo.fox.haskelllsp.util
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import java.io.File
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+import kotlin.io.path.createTempDirectory
 
 class HaskellToolResolverTest : BasePlatformTestCase() {
 
@@ -46,7 +43,7 @@ class HaskellToolResolverTest : BasePlatformTestCase() {
     }
 
     fun testCustomPathDirectoryContainingExecutable() {
-        val tempDir = createTempDir("fake-bin")
+        val tempDir = createTempDirectory("fake-bin").toFile()
         val fakeCabal = File(tempDir, "cabal")
         fakeCabal.createNewFile()
         fakeCabal.setExecutable(true)
@@ -80,7 +77,7 @@ class HaskellToolResolverTest : BasePlatformTestCase() {
     }
 
     fun testHasDirenvConfig() {
-        val tempDir = createTempDir("direnv-project")
+        val tempDir = createTempDirectory("direnv-project").toFile()
         val envrc = File(tempDir, ".envrc")
         envrc.createNewFile()
         envrc.deleteOnExit()

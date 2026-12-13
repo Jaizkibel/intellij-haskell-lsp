@@ -68,7 +68,7 @@ class HaskellSyntaxHighlighter : SyntaxHighlighterBase() {
         return HaskellLexerAdapter()
     }
 
-    override fun getTokenHighlights(tokenType: IElementType?): Array<TextAttributesKey> {
+    override fun getTokenHighlights(tokenType: IElementType): Array<out TextAttributesKey> {
         return when (tokenType) {
             TokenType.BAD_CHARACTER,
             HaskellTypes.HS_NOT_TERMINATED_COMMENT,

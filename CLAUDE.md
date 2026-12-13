@@ -49,11 +49,11 @@ Wraps `cabal test` execution and parses output for IntelliJ's test tree. Support
 
 | Dependency | Version | Purpose |
 |---|---|---|
-| IntelliJ Platform | `ideaIC-2023.3.6` | Plugin SDK |
+| IntelliJ Platform | `ideaIC-2025.1` | Plugin SDK |
 | LSP4IJ | `0.13.0` | LSP protocol adapter |
 | GrammarKit | `2022.3.2.2` | Lexer/parser generation |
-| Kotlin | `1.9.25` | Implementation language |
-| JDK | 17 | Build and runtime target |
+| Kotlin | `2.3.20` | Implementation language |
+| JDK | 25 toolchain / 17 target | Build toolchain and JVM target |
 
 ## Notes
 
