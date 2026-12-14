@@ -37,5 +37,11 @@ Note: debugging uses `hdb`'s internal interpreter, so the debuggee's stdin is no
 
 ![Screenshot](assets/debugger.png)
 
+### Running a file with runghc
+
+Files that define `main` can also be run directly with `runghc` — it is the first option in the gutter popup next to `main`, ahead of the Cabal and debugger configurations. The **Runghc** configuration takes the script file, interpreter arguments (passed to `runghc` before the script, e.g. `-package` or `-i`), and program arguments (passed to `main` after the script).
+
+Note that plain `runghc` does not see your project's Cabal dependencies; use the interpreter arguments (or a Cabal run configuration) when the script imports project packages.
+
 ## Acknowledgements
 Syntax Highlighting is loosely based around [intellij-haskell](https://github.com/rikvdkleij/intellij-haskell)'s Lexer/Parser and [The Haskell 98 Report](https://www.haskell.org/onlinereport/syntax-iso.html).

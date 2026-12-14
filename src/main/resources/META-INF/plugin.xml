@@ -128,6 +128,7 @@
     <depends optional="true">intellij.structureView.plugin</depends>
 
     <extensions defaultExtensionNs="com.intellij">
+        <configurationType implementation="boo.fox.haskelllsp.runconfiguration.RunghcRunConfigurationType"/>
         <configurationType implementation="boo.fox.haskelllsp.runconfiguration.CabalRunConfigurationType"/>
         <fileType
                 name="Haskell"
@@ -153,6 +154,11 @@
                                       implementationClass="com.redhat.devtools.lsp4ij.features.documentSymbol.LSPDocumentSymbolStructureViewFactory"/>
         <notificationGroup id="Haskell LSP"
                            displayType="BALLOON"/>
+        <!-- order="first": runghc is the preferred/first option for files with `main`
+             in the gutter popup and default run selection (see also
+             CabalRunConfigurationProducer.isPreferredConfiguration). -->
+        <runConfigurationProducer implementation="boo.fox.haskelllsp.runconfiguration.RunghcRunConfigurationProducer"
+                                  order="first"/>
         <runConfigurationProducer implementation="boo.fox.haskelllsp.runconfiguration.CabalRunConfigurationProducer"/>
         <runLineMarkerContributor language="Haskell"
                                   implementationClass="boo.fox.haskelllsp.runconfiguration.HaskellRunLineMarkerContributor"/>

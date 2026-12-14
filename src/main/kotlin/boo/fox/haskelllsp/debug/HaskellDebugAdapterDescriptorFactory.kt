@@ -1,6 +1,7 @@
 package boo.fox.haskelllsp.debug
 
 import com.intellij.execution.configurations.RunConfigurationOptions
+import com.intellij.execution.executors.DefaultDebugExecutor
 import com.intellij.execution.runners.ExecutionEnvironment
 import com.intellij.openapi.options.SettingsEditor
 import com.intellij.openapi.project.Project
@@ -42,6 +43,16 @@ class HaskellDebugAdapterDescriptorFactory : DebugAdapterDescriptorFactory() {
      */
     override fun isDebuggableFile(file: VirtualFile, project: Project): Boolean =
         isHaskellDebuggableFile(file)
+
+    /**
+     * The DAP configuration is debug-only: returning false for other
+     * executors keeps it out of the gutter's **Run** sub-dropdown
+     * (the platform filters context configurations by whether a runner
+     * accepts the executor, and LSP4IJ delegates that check here).
+     * The top-level **Debug** gutter action is unaffected.
+     */
+    override fun canRun(executorId: String): Boolean =
+        executorId == DefaultDebugExecutor.EXECUTOR_ID
 
     companion object {
         const val LAUNCH_CONFIGURATION_ID = "haskellDebuggerLaunch"

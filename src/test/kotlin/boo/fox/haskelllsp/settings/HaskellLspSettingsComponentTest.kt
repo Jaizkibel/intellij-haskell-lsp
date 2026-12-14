@@ -15,6 +15,7 @@ class HaskellLspSettingsComponentTest {
         assertEquals("", component.getHlsPath()) // Should return empty string for actual value
         assertEquals("", component.getCabalPath())
         assertEquals("", component.getHdbPath())
+        assertEquals("", component.getRunghcPath())
     }
     
     @Test
@@ -66,5 +67,18 @@ class HaskellLspSettingsComponentTest {
 
         component.setHdbPath("")
         assertEquals("", component.getHdbPath())
+    }
+
+    @Test
+    fun testRunghcPathSetting() {
+        val component = HaskellLspSettingsComponent()
+
+        assertEquals("", component.getRunghcPath())
+
+        component.setRunghcPath("/home/user/.ghcup/bin/runghc")
+        assertEquals("/home/user/.ghcup/bin/runghc", component.getRunghcPath())
+
+        component.setRunghcPath("")
+        assertEquals("", component.getRunghcPath())
     }
 }

@@ -90,6 +90,39 @@ class HaskellToolResolverTest {
     }
 
     @Test
+    fun testFindRunghcCustomPathDirectExecutable() {
+        val tempFile = File.createTempFile("fake-runghc", "")
+        tempFile.setExecutable(true)
+        tempFile.deleteOnExit()
+
+        val resolved = HaskellToolResolver.findRunghc(customPath = tempFile.absolutePath)
+        assertEquals(tempFile.absolutePath, resolved)
+    }
+
+    @Test
+    fun testFindRunghcCustomPathDirectoryContainingExecutable() {
+        val tempDir = createTempDirectory("fake-runghc-bin").toFile()
+        val fakeRunghc = File(tempDir, HaskellToolResolver.RUNGH_EXECUTABLE_NAME_UNIX)
+        fakeRunghc.createNewFile()
+        fakeRunghc.setExecutable(true)
+        fakeRunghc.deleteOnExit()
+        tempDir.deleteOnExit()
+
+        val resolved = HaskellToolResolver.findExecutable(
+            HaskellToolResolver.RUNGH_EXECUTABLE_NAME_UNIX,
+            customPath = tempDir.absolutePath
+        )
+        assertEquals(fakeRunghc.absolutePath, resolved)
+    }
+
+    @Test
+    fun testFindRunghcInvalidCustomPathDoesNotThrow() {
+        val resolved = HaskellToolResolver.findRunghc(customPath = "/nonexistent/runghc/path/12345")
+        // On machines without runghc this is null; must not throw either way.
+        assertTrue(resolved == null || File(resolved).exists())
+    }
+
+    @Test
     fun testFindHdbInvalidCustomPathDoesNotThrow() {
         val resolved = HaskellToolResolver.findHdb(customPath = "/nonexistent/hdb/path/12345")
         // On machines without hdb this is null; must not throw either way.

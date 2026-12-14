@@ -19,7 +19,8 @@ class HaskellLspSettingsConfigurable(private val project: Project) : Configurabl
         val settings = HaskellLspSettings.getInstance()
         return settingsComponent?.getHlsPath() != settings.hlsPath ||
                 settingsComponent?.getCabalPath() != settings.cabalPath ||
-                settingsComponent?.getHdbPath() != settings.hdbPath
+                settingsComponent?.getHdbPath() != settings.hdbPath ||
+                settingsComponent?.getRunghcPath() != settings.runghcPath
     }
 
     override fun apply() {
@@ -28,6 +29,7 @@ class HaskellLspSettingsConfigurable(private val project: Project) : Configurabl
         settings.hlsPath = settingsComponent?.getHlsPath() ?: ""
         settings.cabalPath = settingsComponent?.getCabalPath() ?: ""
         settings.hdbPath = settingsComponent?.getHdbPath() ?: ""
+        settings.runghcPath = settingsComponent?.getRunghcPath() ?: ""
         
         // Restart language server if path changed
         if (oldPath != settings.hlsPath) {
@@ -47,6 +49,7 @@ class HaskellLspSettingsConfigurable(private val project: Project) : Configurabl
         settingsComponent?.setHlsPath(settings.hlsPath)
         settingsComponent?.setCabalPath(settings.cabalPath)
         settingsComponent?.setHdbPath(settings.hdbPath)
+        settingsComponent?.setRunghcPath(settings.runghcPath)
     }
 
     override fun disposeUIResources() {
