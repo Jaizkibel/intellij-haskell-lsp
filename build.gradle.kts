@@ -11,7 +11,7 @@ plugins {
 }
 
 group = "boo.fox"
-version = "1.5.5a"
+version = "1.5.6a"
 
 repositories {
     mavenCentral()
@@ -28,6 +28,9 @@ dependencies {
         // platform-testRunner bundled plugin; platform plugin 2.20.1 no longer pulls
         // them in transitively, so declare the modules explicitly.
         bundledModules("intellij.platform.smRunner", "intellij.platform.testRunner")
+        // StructureViewWrapperImpl.STRUCTURE_CHANGED (used to refresh the
+        // Structure tool window when HLS starts) lives in this module.
+        bundledModules("intellij.platform.structureView")
         plugin("com.redhat.devtools.lsp4ij:0.21.0")
         pluginVerifier()
         zipSigner()

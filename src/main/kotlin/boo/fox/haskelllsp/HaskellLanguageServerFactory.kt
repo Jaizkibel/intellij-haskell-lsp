@@ -1,16 +1,21 @@
 package boo.fox.haskelllsp
 
+import boo.fox.haskelllsp.language.HaskellFileType
 import boo.fox.haskelllsp.settings.HaskellLspSettings
 import boo.fox.haskelllsp.util.HaskellToolResolver
 import boo.fox.haskelllsp.wsl.WslHaskellLanguageServer
 import boo.fox.haskelllsp.wsl.WslSupport
+import com.intellij.ide.impl.StructureViewWrapperImpl
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.diagnostic.Logger
+import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.roots.ProjectRootManager
 import com.intellij.openapi.util.SystemInfo
-import com.intellij.util.EnvironmentUtil
 import com.redhat.devtools.lsp4ij.LanguageServerFactory
 import com.redhat.devtools.lsp4ij.LanguageServerManager
 import com.redhat.devtools.lsp4ij.ServerStatus
@@ -18,7 +23,6 @@ import com.redhat.devtools.lsp4ij.client.LanguageClientImpl
 import com.redhat.devtools.lsp4ij.server.ProcessStreamConnectionProvider
 import com.redhat.devtools.lsp4ij.server.StreamConnectionProvider
 import java.io.File
-import java.nio.file.Paths
 
 class HaskellLanguageServerFactory : LanguageServerFactory {
     override fun createConnectionProvider(project: Project): StreamConnectionProvider {
@@ -41,7 +45,7 @@ class HaskellLanguageServer(project: Project) : ProcessStreamConnectionProvider(
                 return path
             }
         }
-        
+
         project.guessProjectDir()?.let { baseDir ->
             val path = baseDir.path
             val dir = File(path)
@@ -49,7 +53,7 @@ class HaskellLanguageServer(project: Project) : ProcessStreamConnectionProvider(
                 return path
             }
         }
-        
+
         ProjectRootManager.getInstance(project).contentRoots.firstOrNull()?.let { root ->
             val path = root.path
             val dir = File(path)
@@ -57,7 +61,7 @@ class HaskellLanguageServer(project: Project) : ProcessStreamConnectionProvider(
                 return path
             }
         }
-        
+
         return null
     }
 
@@ -105,6 +109,52 @@ class HaskellLanguageClient(project: Project) : LanguageClientImpl(project) {
     override fun handleServerStatusChanged(serverStatus: ServerStatus) {
         if (serverStatus == ServerStatus.started) {
             triggerChangeConfiguration()
+            refreshHaskellStructureView(project)
         }
     }
 }
+
+/**
+ * Rebuilds the Structure tool window for the selected Haskell file once HLS
+ * has started (at that point LSP4IJ has registered the documentSymbol
+ * capability, so its structure view factory no longer returns `null`).
+ *
+ * A Haskell editor restored on project open is queried by the structure view
+ * before HLS is up: the LSP4IJ refreshes that are supposed to follow (on file
+ * open and after indexing) can fire too early or be dropped, leaving the
+ * already-open Structure window empty until the user switches editor tabs.
+ * Publishing `STRUCTURE_CHANGED` replicates that switch-triggered rebuild.
+ * The `runWhenSmart` retry covers HLS starting while indexing is still on.
+ */
+private val LOG = Logger.getInstance("boo.fox.haskelllsp.HaskellLanguageServerFactory")
+
+internal fun refreshHaskellStructureView(project: Project) {
+    if (project.isDisposed || project.isDefault) {
+        return
+    }
+    val application = ApplicationManager.getApplication()
+    val publish = {
+        if (!project.isDisposed && hasSelectedHaskellFile(project)) {
+            try {
+                application.messageBus
+                    .syncPublisher(StructureViewWrapperImpl.STRUCTURE_CHANGED)
+                    .run()
+            } catch (e: LinkageError) {
+                // Structure view module absent on this IDE version (the
+                // plugin.xml dependency on it is optional); nothing to refresh.
+                LOG.debug("Structure view refresh unavailable", e)
+            }
+        }
+    }
+    application.invokeLater { publish() }
+    DumbService.getInstance(project).runWhenSmart {
+        application.invokeLater { publish() }
+    }
+}
+
+private fun hasSelectedHaskellFile(project: Project): Boolean =
+    FileEditorManager.getInstance(project).selectedFiles.any { file ->
+        // Not an identity check against HaskellFileType.INSTANCE: the platform
+        // instantiates its own HaskellFileType from plugin.xml.
+        file.fileType is HaskellFileType || "hs".equals(file.extension, ignoreCase = true)
+    }

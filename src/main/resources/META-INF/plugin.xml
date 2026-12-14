@@ -122,6 +122,10 @@
     ]]>
     </change-notes>
     <depends>com.redhat.devtools.lsp4ij</depends>
+    <!-- StructureViewWrapperImpl.STRUCTURE_CHANGED, used to refresh the
+         Structure tool window when HLS starts. Optional, as in LSP4IJ: the
+         module only exists in newer platform versions. -->
+    <depends optional="true">intellij.structureView.plugin</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <configurationType implementation="boo.fox.haskelllsp.runconfiguration.CabalRunConfigurationType"/>
