@@ -1,6 +1,7 @@
 package boo.fox.haskelllsp
 
 import boo.fox.haskelllsp.language.HaskellFileType
+import boo.fox.haskelllsp.language.HaskellFoldingRangeFeature
 import boo.fox.haskelllsp.settings.HaskellLspSettings
 import boo.fox.haskelllsp.util.HaskellToolResolver
 import boo.fox.haskelllsp.wsl.WslHaskellLanguageServer
@@ -20,6 +21,7 @@ import com.redhat.devtools.lsp4ij.LanguageServerFactory
 import com.redhat.devtools.lsp4ij.LanguageServerManager
 import com.redhat.devtools.lsp4ij.ServerStatus
 import com.redhat.devtools.lsp4ij.client.LanguageClientImpl
+import com.redhat.devtools.lsp4ij.client.features.LSPClientFeatures
 import com.redhat.devtools.lsp4ij.server.ProcessStreamConnectionProvider
 import com.redhat.devtools.lsp4ij.server.StreamConnectionProvider
 import java.io.File
@@ -35,6 +37,9 @@ class HaskellLanguageServerFactory : LanguageServerFactory {
     }
 
     override fun createLanguageClient(project: Project): LanguageClientImpl = HaskellLanguageClient(project)
+
+    override fun createClientFeatures(): LSPClientFeatures =
+        LSPClientFeatures().setFoldingRangeFeature(HaskellFoldingRangeFeature())
 }
 
 class HaskellLanguageServer(project: Project) : ProcessStreamConnectionProvider() {

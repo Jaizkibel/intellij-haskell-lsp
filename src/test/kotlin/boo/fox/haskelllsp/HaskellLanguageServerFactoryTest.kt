@@ -31,6 +31,8 @@ class HaskellLanguageServerFactoryTest {
         assertNotNull(connectionProvider)
         assertTrue(connectionProvider is HaskellLanguageServer)
 
+        assertTrue(factory.createClientFeatures().foldingRangeFeature is boo.fox.haskelllsp.language.HaskellFoldingRangeFeature)
+
         val languageClient = factory.createLanguageClient(project)
         try {
             assertNotNull(languageClient)
