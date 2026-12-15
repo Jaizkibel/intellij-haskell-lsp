@@ -11,7 +11,7 @@ plugins {
 }
 
 group = "boo.fox"
-version = "1.5.8a"
+version = "1.5.9a"
 
 repositories {
     mavenCentral()
