@@ -1,5 +1,7 @@
 package boo.fox.haskelllsp.debug
 
+import com.intellij.execution.executors.DefaultDebugExecutor
+import com.intellij.execution.executors.DefaultRunExecutor
 import com.intellij.testFramework.LightVirtualFile
 import com.intellij.testFramework.junit5.TestApplication
 import com.redhat.devtools.lsp4ij.dap.DebugMode
@@ -26,6 +28,17 @@ class HaskellDebugAdapterDescriptorFactoryTest {
         assertTrue(launch.content.contains("entryFile"))
         assertTrue(launch.content.contains(HaskellDebugLaunchParameters.FILE_PLACEHOLDER))
         assertTrue(launch.content.contains(HaskellDebugLaunchParameters.WORKSPACE_FOLDER_PLACEHOLDER))
+    }
+
+    @Test
+    fun testCanRunOnlyForDebugExecutor() {
+        val factory = HaskellDebugAdapterDescriptorFactory()
+
+        // Debug-only: keeps the DAP configuration out of the gutter's
+        // Run sub-dropdown (and other non-debug executor menus).
+        assertTrue(factory.canRun(DefaultDebugExecutor.EXECUTOR_ID))
+        assertFalse(factory.canRun(DefaultRunExecutor.EXECUTOR_ID))
+        assertFalse(factory.canRun("Coverage"))
     }
 
     @Test

@@ -1,5 +1,8 @@
 package boo.fox.haskelllsp.runconfiguration
 
+import com.intellij.execution.executors.DefaultDebugExecutor
+import com.intellij.execution.executors.DefaultRunExecutor
+import com.intellij.execution.lineMarker.ExecutorAction
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.project.Project
 import com.intellij.platform.testFramework.junit5.codeInsight.fixture.codeInsightFixture
@@ -81,6 +84,33 @@ class HaskellRunLineMarkerContributorTest {
 
         assertEquals(listOf(true, true), infos)
         assertNotNull(infos)
+    }
+
+    @Test
+    fun testRunExecutorActionUsesFilteringAction() {
+        val file = myFixture.configureByText(
+            "Main.hs",
+            "module Main where\n\nmain :: IO ()\nmain = pure ()\n"
+        )
+
+        val actions = ReadAction.compute<List<com.intellij.openapi.actionSystem.AnAction>, RuntimeException> {
+            val info = findMainLeaves(file).mapNotNull { contributor.getInfo(it) }.first()
+            info.actions.toList()
+        }
+
+        val executorActions = actions.filterIsInstance<ExecutorAction>()
+
+        val runAction = executorActions.firstOrNull { it.executor.id == DefaultRunExecutor.EXECUTOR_ID }
+        assertNotNull(runAction, "Expected a Run executor action in $executorActions")
+        assertTrue(
+            runAction.delegate is HaskellRunContextAction,
+            "Run action should filter out Debug Adapter Protocol entries, delegate was ${runAction.delegate}"
+        )
+
+        // The Debug executor keeps the platform action, so debugging still works.
+        val debugAction = executorActions.firstOrNull { it.executor.id == DefaultDebugExecutor.EXECUTOR_ID }
+        assertNotNull(debugAction, "Expected a Debug executor action in $executorActions")
+        assertTrue(debugAction.delegate !is HaskellRunContextAction)
     }
 
     private fun findMainLeaves(file: PsiFile): List<PsiElement> {

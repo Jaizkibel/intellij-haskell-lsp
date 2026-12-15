@@ -10,6 +10,7 @@ class HaskellLspSettingsComponent {
     private val hlsPathField = TextFieldWithBrowseButton()
     private val cabalPathField = TextFieldWithBrowseButton()
     private val hdbPathField = TextFieldWithBrowseButton()
+    private val runghcPathField = TextFieldWithBrowseButton()
     val panel: JPanel
 
     init {
@@ -34,19 +35,29 @@ class HaskellLspSettingsComponent {
                 .withDescription("Choose the path to hdb executable")
         )
 
+        runghcPathField.addBrowseFolderListener(
+            null,
+            FileChooserDescriptorFactory.createSingleFileNoJarsDescriptor()
+                .withTitle("Select runghc Executable Path")
+                .withDescription("Choose the path to runghc executable")
+        )
+
         // Set default placeholder text
         hlsPathField.text = DEFAULT_DISPLAY_TEXT
         cabalPathField.text = DEFAULT_DISPLAY_TEXT
         hdbPathField.text = DEFAULT_DISPLAY_TEXT
+        runghcPathField.text = DEFAULT_DISPLAY_TEXT
 
         setupPlaceholderFocusListener(hlsPathField)
         setupPlaceholderFocusListener(cabalPathField)
         setupPlaceholderFocusListener(hdbPathField)
+        setupPlaceholderFocusListener(runghcPathField)
 
         panel = FormBuilder.createFormBuilder()
             .addLabeledComponent(JBLabel("Haskell Language Server path:"), hlsPathField)
             .addLabeledComponent(JBLabel("Cabal executable path:"), cabalPathField)
             .addLabeledComponent(JBLabel("Haskell Debugger (hdb) path:"), hdbPathField)
+            .addLabeledComponent(JBLabel("runghc executable path:"), runghcPathField)
             .addComponentFillVertically(JPanel(), 0)
             .panel
     }
@@ -86,6 +97,13 @@ class HaskellLspSettingsComponent {
 
     fun setHdbPath(path: String) {
         hdbPathField.text = if (path.isEmpty()) DEFAULT_DISPLAY_TEXT else path
+    }
+
+    fun getRunghcPath(): String =
+        if (runghcPathField.text == DEFAULT_DISPLAY_TEXT) "" else runghcPathField.text
+
+    fun setRunghcPath(path: String) {
+        runghcPathField.text = if (path.isEmpty()) DEFAULT_DISPLAY_TEXT else path
     }
     
     companion object {
