@@ -1,10 +1,15 @@
 package boo.fox.haskelllsp.project
 
+import boo.fox.haskelllsp.util.HaskellToolResolver
+import com.intellij.openapi.diagnostic.logger
 import java.io.File
 import java.nio.file.Files
 import java.time.Year
+import java.util.concurrent.TimeUnit
 
 object HaskellProjectGenerator {
+    private val LOG = logger<HaskellProjectGenerator>()
+    private const val HPACK_TIMEOUT_SECONDS = 30L
 
     fun generateProject(targetDir: File, config: HaskellProjectConfig): List<File> {
         val createdFiles = mutableListOf<File>()
@@ -17,6 +22,13 @@ object HaskellProjectGenerator {
         val cabalFile = File(targetDir, config.cabalFileName)
         writeFile(cabalFile, generateCabal(config))
         createdFiles.add(cabalFile)
+
+        // 1b. package.yaml (hpack)
+        if (config.useHpack) {
+            val packageYamlFile = File(targetDir, "package.yaml")
+            writeFile(packageYamlFile, generatePackageYaml(config))
+            createdFiles.add(packageYamlFile)
+        }
 
         // 2. cabal.project
         val cabalProjectFile = File(targetDir, "cabal.project")
@@ -97,7 +109,37 @@ object HaskellProjectGenerator {
             }
         }
 
+        if (config.useHpack) {
+            runHpack(targetDir)
+        }
+
         return createdFiles
+    }
+
+    internal fun runHpack(targetDir: File): Boolean {
+        val hpack = HaskellToolResolver.findHpack(targetDir.absolutePath) ?: return false
+        return try {
+            val process = ProcessBuilder(hpack, "--force")
+                .directory(targetDir)
+                .redirectErrorStream(true)
+                .start()
+            val finished = process.waitFor(HPACK_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            if (!finished) {
+                process.destroyForcibly()
+                LOG.debug("hpack timed out in ${targetDir.absolutePath}")
+                return false
+            }
+            if (process.exitValue() != 0) {
+                val output = process.inputStream.bufferedReader().use { it.readText() }
+                LOG.debug("hpack failed in ${targetDir.absolutePath}: $output")
+                false
+            } else {
+                true
+            }
+        } catch (e: Exception) {
+            LOG.debug("Failed to run hpack in ${targetDir.absolutePath}", e)
+            false
+        }
     }
 
     private fun writeFile(file: File, content: String) {
@@ -176,6 +218,79 @@ object HaskellProjectGenerator {
             } else {
                 sb.appendLine("        base >= 4.14 && < 5,")
                 sb.appendLine("        $pkg")
+            }
+        }
+
+        return sb.toString()
+    }
+
+    fun generatePackageYaml(config: HaskellProjectConfig): String {
+        val pkg = config.cabalPackageName
+        val mod = config.moduleName
+        val edition = config.languageEdition.displayName
+
+        val sb = StringBuilder()
+        sb.appendLine("name: $pkg")
+        sb.appendLine("version: 0.1.0.0")
+        sb.appendLine("synopsis: A new Haskell project")
+        sb.appendLine("license: BSD-3-Clause")
+        sb.appendLine("license-file: LICENSE")
+        sb.appendLine("author: ${config.author}")
+        sb.appendLine("category: Development")
+        sb.appendLine("extra-doc-files:")
+        sb.appendLine("- CHANGELOG.md")
+        sb.appendLine("ghc-options:")
+        sb.appendLine("- -Wall")
+        sb.appendLine("language: $edition")
+
+        when (config.projectType) {
+            HaskellProjectType.EXECUTABLE -> {
+                sb.appendLine()
+                sb.appendLine("executables:")
+                sb.appendLine("  $pkg:")
+                sb.appendLine("    main: Main.hs")
+                sb.appendLine("    source-dirs: app")
+                sb.appendLine("    dependencies:")
+                sb.appendLine("    - base >= 4.14 && < 5")
+            }
+            HaskellProjectType.LIBRARY -> {
+                sb.appendLine()
+                sb.appendLine("library:")
+                sb.appendLine("  source-dirs: src")
+                sb.appendLine("  exposed-modules:")
+                sb.appendLine("  - $mod")
+                sb.appendLine("  dependencies:")
+                sb.appendLine("  - base >= 4.14 && < 5")
+            }
+            HaskellProjectType.EXECUTABLE_AND_LIBRARY -> {
+                sb.appendLine()
+                sb.appendLine("library:")
+                sb.appendLine("  source-dirs: src")
+                sb.appendLine("  exposed-modules:")
+                sb.appendLine("  - $mod")
+                sb.appendLine("  dependencies:")
+                sb.appendLine("  - base >= 4.14 && < 5")
+                sb.appendLine()
+                sb.appendLine("executables:")
+                sb.appendLine("  $pkg:")
+                sb.appendLine("    main: Main.hs")
+                sb.appendLine("    source-dirs: app")
+                sb.appendLine("    dependencies:")
+                sb.appendLine("    - base >= 4.14 && < 5")
+                sb.appendLine("    - $pkg")
+            }
+        }
+
+        if (config.includeTests) {
+            sb.appendLine()
+            sb.appendLine("tests:")
+            sb.appendLine("  $pkg-test:")
+            sb.appendLine("    main: Main.hs")
+            sb.appendLine("    source-dirs: test")
+            sb.appendLine("    dependencies:")
+            sb.appendLine("    - base >= 4.14 && < 5")
+            if (config.projectType != HaskellProjectType.EXECUTABLE) {
+                sb.appendLine("    - $pkg")
             }
         }
 
@@ -304,7 +419,7 @@ object HaskellProjectGenerator {
                         hspkgs.ghc
                         hspkgs.cabal-install
                         hspkgs.haskell-language-server
-                        pkgs.zlib
+                        ${if (config.useHpack) "hspkgs.hpack\n                        " else ""}pkgs.zlib
                       ];
 
                       shellHook = ''
