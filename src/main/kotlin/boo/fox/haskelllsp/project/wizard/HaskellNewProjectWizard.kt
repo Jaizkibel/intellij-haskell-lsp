@@ -15,7 +15,6 @@ import com.intellij.ide.wizard.RootNewProjectWizardStep
 import com.intellij.openapi.observable.properties.GraphProperty
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
-import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.ui.dsl.builder.Panel
 import com.intellij.ui.dsl.builder.bindItem
 import com.intellij.ui.dsl.builder.bindSelected
@@ -52,6 +51,9 @@ class HaskellProjectWizardStep(private val parent: NewProjectWizardBaseStep) :
     val includeTestsProperty: GraphProperty<Boolean> = propertyGraph.property(true)
     var includeTests: Boolean by includeTestsProperty
 
+    val useHpackProperty: GraphProperty<Boolean> = propertyGraph.property(false)
+    var useHpack: Boolean by useHpackProperty
+
     val addNixFlakeProperty: GraphProperty<Boolean> = propertyGraph.property(false)
     var addNixFlake: Boolean by addNixFlakeProperty
 
@@ -79,6 +81,10 @@ class HaskellProjectWizardStep(private val parent: NewProjectWizardBaseStep) :
                     .bindSelected(includeTestsProperty)
             }
             row {
+                checkBox("Generate package.yaml (hpack)")
+                    .bindSelected(useHpackProperty)
+            }
+            row {
                 checkBox("Add Nix flake (flake.nix)")
                     .bindSelected(addNixFlakeProperty)
             }
@@ -99,13 +105,12 @@ class HaskellProjectWizardStep(private val parent: NewProjectWizardBaseStep) :
             projectType = projectType,
             languageEdition = languageEdition,
             includeTests = includeTests,
+            useHpack = useHpack,
             addNixFlake = addNixFlake,
             addDirenv = addDirenv
         )
         HaskellProjectGenerator.generateProject(targetDir, config)
 
-        LocalFileSystem.getInstance().refreshAndFindFileByIoFile(targetDir)?.let { vf ->
-            vf.refresh(false, true)
-        }
+      LocalFileSystem.getInstance().refreshAndFindFileByIoFile(targetDir)?.refresh(false, true)
     }
 }

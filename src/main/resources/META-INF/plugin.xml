@@ -32,6 +32,7 @@
     <h3>1.5.1</h3>
     <ul>
         <li>Add Haskell New Project Wizard and Module Builder with Cabal, Nix Flake, and Direnv support</li>
+        <li>Add optional package.yaml generation for hpack</li>
         <li>Add New Haskell File action with customizable file template</li>
         <li>Fix IntelliJ Platform 2025.1+ API deprecations and internal API usages</li>
         <li>Fix duplicate platform dependency issue in plugin configuration</li>

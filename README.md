@@ -43,5 +43,9 @@ Files that define `main` can also be run directly with `runghc` — it is the fi
 
 Note that plain `runghc` does not see your project's Cabal dependencies; use the interpreter arguments (or a Cabal run configuration) when the script imports project packages.
 
+## Creating a project
+
+The Haskell project wizard generates a Cabal project with optional Nix flake support. Enable **Generate package.yaml (hpack)** to also create a `package.yaml` compatible with [hpack](https://github.com/sol/hpack). If `hpack` is available on `PATH` (or via the project's direnv environment), it is run automatically to regenerate the `.cabal` file from `package.yaml`; otherwise the pre-generated `.cabal` is kept.
+
 ## Acknowledgements
 Syntax Highlighting is loosely based around [intellij-haskell](https://github.com/rikvdkleij/intellij-haskell)'s Lexer/Parser and [The Haskell 98 Report](https://www.haskell.org/onlinereport/syntax-iso.html).

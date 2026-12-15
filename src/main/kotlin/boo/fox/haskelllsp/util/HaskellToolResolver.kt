@@ -16,6 +16,8 @@ object HaskellToolResolver {
     const val HDB_EXECUTABLE_NAME_WIN = "hdb.exe"
     const val RUNGH_EXECUTABLE_NAME_UNIX = "runghc"
     const val RUNGH_EXECUTABLE_NAME_WIN = "runghc.exe"
+    const val HPACK_EXECUTABLE_NAME_UNIX = "hpack"
+    const val HPACK_EXECUTABLE_NAME_WIN = "hpack.exe"
     const val HLS_WRAPPER_NAME = "haskell-language-server-wrapper"
     const val HLS_DIRECT_NAME = "haskell-language-server"
 
@@ -83,6 +85,11 @@ object HaskellToolResolver {
 
     fun findRunghc(workDir: String? = null, customPath: String? = null): String? {
         val exeName = if (SystemInfo.isWindows) RUNGH_EXECUTABLE_NAME_WIN else RUNGH_EXECUTABLE_NAME_UNIX
+        return findExecutable(exeName, workDir, customPath)
+    }
+
+    fun findHpack(workDir: String? = null, customPath: String? = null): String? {
+        val exeName = if (SystemInfo.isWindows) HPACK_EXECUTABLE_NAME_WIN else HPACK_EXECUTABLE_NAME_UNIX
         return findExecutable(exeName, workDir, customPath)
     }
 
