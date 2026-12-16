@@ -147,6 +147,8 @@
         <colorSettingsPage implementation="boo.fox.haskelllsp.language.HaskellColorSettingsPage"/>
         <lang.foldingBuilder language="Haskell"
                              implementationClass="boo.fox.haskelllsp.language.HaskellFoldingBuilder"/>
+        <lang.braceMatcher language="Haskell"
+                          implementationClass="boo.fox.haskelllsp.language.HaskellPairedBraceMatcher"/>
         <codeInsight.parameterInfo
                 language="Haskell"
                 implementationClass="com.redhat.devtools.lsp4ij.features.signatureHelp.LSPParameterInfoHandler"/>
