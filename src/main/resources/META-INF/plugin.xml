@@ -137,6 +137,33 @@
                 language="Haskell"
                 extensions="hs">
         </fileType>
+        <fileType
+                name="hpack package.yaml"
+                implementationClass="boo.fox.haskelllsp.hpack.HpackFileType"
+                language="hpack"
+                fileNames="package.yaml">
+        </fileType>
+        <lang.commenter language="hpack"
+                       implementationClass="boo.fox.haskelllsp.hpack.HpackCommenter"/>
+        <lang.parserDefinition language="hpack"
+                               implementationClass="boo.fox.haskelllsp.hpack.HpackParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="hpack"
+                                      implementationClass="boo.fox.haskelllsp.hpack.HpackSyntaxHighlighterFactory"/>
+        <colorSettingsPage implementation="boo.fox.haskelllsp.hpack.HpackColorSettingsPage"/>
+        <lang.foldingBuilder language="hpack"
+                             implementationClass="boo.fox.haskelllsp.hpack.HpackFoldingBuilder"/>
+        <lang.braceMatcher language="hpack"
+                          implementationClass="boo.fox.haskelllsp.hpack.HpackBraceMatcher"/>
+        <annotator language="hpack"
+                   implementationClass="boo.fox.haskelllsp.hpack.validation.HpackSemanticAnnotator"/>
+        <completion.contributor language="hpack"
+                                implementationClass="boo.fox.haskelllsp.hpack.completion.HpackCompletionContributor"/>
+        <psi.referenceContributor language="hpack"
+                                  implementation="boo.fox.haskelllsp.hpack.references.HpackReferenceContributor"/>
+        <lang.documentationProvider language="hpack"
+                                    implementationClass="boo.fox.haskelllsp.hpack.documentation.HpackDocumentationProvider"/>
+        <lang.psiStructureViewFactory language="hpack"
+                                      implementationClass="boo.fox.haskelllsp.hpack.structure.HpackStructureViewFactory"/>
         <lang.commenter language="Haskell"
                          implementationClass="boo.fox.haskelllsp.language.HaskellCommenter"/>
         <internalFileTemplate name="Haskell File"/>
