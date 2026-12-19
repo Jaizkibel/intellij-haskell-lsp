@@ -11,7 +11,7 @@ plugins {
 }
 
 group = "boo.fox"
-version = "1.5.11a"
+version = "1.5.12a"
 
 repositories {
     mavenCentral()
@@ -30,7 +30,7 @@ dependencies {
         bundledModules("intellij.platform.smRunner", "intellij.platform.testRunner")
         // StructureViewWrapperImpl.STRUCTURE_CHANGED (used to refresh the
         // Structure tool window when HLS starts) lives in this module.
-        bundledModules("intellij.platform.structureView")
+        bundledModules("intellij.platform.structureView", "intellij.platform.editor.ui")
         plugin("com.redhat.devtools.lsp4ij:0.21.0")
         pluginVerifier()
         zipSigner()
