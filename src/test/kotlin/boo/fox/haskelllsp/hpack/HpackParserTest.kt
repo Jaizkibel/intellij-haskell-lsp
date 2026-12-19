@@ -33,39 +33,61 @@ class HpackParserTest {
             assertNotNull(root)
             val keys = root.entries.mapNotNull { it.keyName }
             assertTrue("name" in keys)
-            assertTrue("executables" in keys)
+            assertTrue("executable" in keys)
+            assertTrue("tests" in keys)
             assertTrue("library" in keys)
-            assertEquals("hid-examples", root.entry("name")?.scalar?.valueText)
+            assertEquals("hpack", root.entry("name")?.scalar?.valueText)
+            assertEquals("0.36.0", root.entry("spec-version")?.scalar?.valueText)
 
-            val executables = root.entry("executables")?.mapping
-            assertNotNull(executables)
-            assertTrue(executables.entry("hello") != null)
-            val vocab1 = executables.entry("vocab1")?.mapping
-            assertNotNull(vocab1)
-            assertEquals("ch01", vocab1.entry("source-dirs")?.scalar?.valueText)
-            assertEquals("vocab1.hs", vocab1.entry("main")?.scalar?.valueText)
+            val dependencies = root.entry("dependencies")?.sequence
+            assertNotNull(dependencies)
+            assertTrue("base >= 4.13 && < 5" in dependencies.items.mapNotNull { it.scalarValue() })
+            assertTrue("http-client-tls >= 0.3.6.2" in dependencies.items.mapNotNull { it.scalarValue() })
 
-            val vocab3 = executables.entry("vocab3")?.mapping
-            assertNotNull(vocab3)
-            val deps = vocab3.entry("dependencies")?.sequence
-            assertNotNull(deps)
-            assertEquals(listOf("text >=1.2 && <2.2", "fmt >=0.5 && <0.7"), deps.items.mapNotNull { it.scalarValue() })
+            val conditional = root.entry("when")?.mapping
+            assertNotNull(conditional)
+            assertEquals(
+                "impl(ghc >= 9.4.5) && os(windows)",
+                conditional.entry("condition")?.scalar?.valueText
+            )
+            assertEquals("network >= 3.1.2.9", conditional.entry("dependencies")?.scalar?.valueText)
 
-            val hasql = executables.entry("hasql")?.mapping
-            assertNotNull(hasql)
-            val whenSeq = hasql.entry("when")?.sequence
-            assertNotNull(whenSeq)
-            val whenItem = whenSeq.items.firstOrNull()?.mappingElement
-            assertNotNull(whenItem)
-            assertEquals("flag(with-pg)", whenItem.entry("condition")?.scalar?.valueText)
-            val thenMapping = whenItem.entry("then")?.mapping
-            assertNotNull(thenMapping)
-            val sourceDirs = thenMapping.entry("source-dirs")?.sequence
-            assertNotNull(sourceDirs)
-            assertEquals(listOf("ch15/hasql", "ch15"), sourceDirs.items.mapNotNull { it.scalarValue() })
+            val library = root.entry("library")?.mapping
+            assertNotNull(library)
+            assertEquals("src", library.entry("source-dirs")?.scalar?.valueText)
+            val exposedModules = library.entry("exposed-modules")?.sequence
+            assertNotNull(exposedModules)
+            assertEquals(
+                listOf("Hpack", "Hpack.Config", "Hpack.Render", "Hpack.Yaml", "Hpack.Error"),
+                exposedModules.items.mapNotNull { it.scalarValue() }
+            )
+
+            val executable = root.entry("executable")?.mapping
+            assertNotNull(executable)
+            assertEquals("Main.hs", executable.entry("main")?.scalar?.valueText)
+            assertEquals("driver", executable.entry("source-dirs")?.scalar?.valueText)
+            assertEquals(
+                listOf("hpack"),
+                executable.entry("dependencies")?.sequence?.items?.mapNotNull { it.scalarValue() }
+            )
+
+            val tests = root.entry("tests")?.mapping
+            assertNotNull(tests)
+            val spec = tests.entry("spec")?.mapping
+            assertNotNull(spec)
+            assertEquals("-DTEST", spec.entry("cpp-options")?.scalar?.valueText)
+            assertEquals("Spec.hs", spec.entry("main")?.scalar?.valueText)
+            assertEquals(
+                listOf("test", "src"),
+                spec.entry("source-dirs")?.sequence?.items?.mapNotNull { it.scalarValue() }
+            )
+            val testDeps = spec.entry("dependencies")?.sequence
+            assertNotNull(testDeps)
+            assertTrue("hspec == 2.*" in testDeps.items.mapNotNull { it.scalarValue() })
+            assertEquals("hspec-discover", spec.entry("build-tools")?.scalar?.valueText)
 
             val description = root.entry("description")?.scalar?.valueText
-            assertTrue(description?.contains("Haskell in Depth") == true)
+            assertTrue(description?.contains("README") == true)
             assertFalse(root.entry("description") == null)
         }
     }
