@@ -96,7 +96,7 @@ class HaskellLanguageServer(project: Project) : ProcessStreamConnectionProvider(
                 message,
                 NotificationType.ERROR
             ).notify(project)
-            LanguageServerManager.getInstance(project).stop("haskellLanguageServer")
+            LanguageServerManager.getInstance(project).stop(HASKELL_LANGUAGE_SERVER_ID)
         }
     }
 
