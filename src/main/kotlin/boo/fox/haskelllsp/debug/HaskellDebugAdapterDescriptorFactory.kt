@@ -1,10 +1,12 @@
 package boo.fox.haskelllsp.debug
 
+import com.intellij.execution.configurations.RunConfiguration
 import com.intellij.execution.configurations.RunConfigurationOptions
 import com.intellij.execution.executors.DefaultDebugExecutor
 import com.intellij.execution.runners.ExecutionEnvironment
 import com.intellij.openapi.options.SettingsEditor
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 import com.redhat.devtools.lsp4ij.dap.DebugMode
 import com.redhat.devtools.lsp4ij.dap.LaunchConfiguration
@@ -53,6 +55,22 @@ class HaskellDebugAdapterDescriptorFactory : DebugAdapterDescriptorFactory() {
      */
     override fun canRun(executorId: String): Boolean =
         executorId == DefaultDebugExecutor.EXECUTOR_ID
+
+    override fun prepareConfiguration(
+        configuration: RunConfiguration,
+        file: VirtualFile,
+        project: Project
+    ): Boolean {
+        val prepared = super.prepareConfiguration(configuration, file, project)
+        if (prepared && configuration is DAPRunConfiguration && configuration.workingDirectory.isNullOrBlank()) {
+            val projectRoot = project.basePath?.takeIf { it.isNotBlank() }
+                ?: project.guessProjectDir()?.path
+            if (!projectRoot.isNullOrBlank()) {
+                configuration.workingDirectory = projectRoot
+            }
+        }
+        return prepared
+    }
 
     companion object {
         const val LAUNCH_CONFIGURATION_ID = "haskellDebuggerLaunch"
