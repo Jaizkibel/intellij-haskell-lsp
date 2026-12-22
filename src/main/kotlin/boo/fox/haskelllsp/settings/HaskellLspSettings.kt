@@ -13,6 +13,8 @@ import com.intellij.util.xmlb.XmlSerializerUtil
 class HaskellLspSettings : PersistentStateComponent<HaskellLspSettings> {
     var hlsPath: String = ""
     var cabalPath: String = ""
+    var hdbPath: String = ""
+    var runghcPath: String = ""
 
     override fun getState(): HaskellLspSettings = this
 

@@ -21,6 +21,7 @@ data class HaskellProjectConfig(
     val projectType: HaskellProjectType = HaskellProjectType.EXECUTABLE,
     val languageEdition: HaskellLanguageEdition = HaskellLanguageEdition.GHC2021,
     val includeTests: Boolean = true,
+    val useHpack: Boolean = false,
     val addNixFlake: Boolean = false,
     val addDirenv: Boolean = true,
     val author: String = "Haskell Developer"

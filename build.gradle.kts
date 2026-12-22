@@ -3,14 +3,15 @@ import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 
 plugins {
     id("java")
-    id("org.jetbrains.kotlin.jvm") version "2.3.20"
-    id("org.jetbrains.intellij.platform") version "2.18.1"
-    id("org.jetbrains.grammarkit") version "2022.3.2.2"
+    id("org.jetbrains.kotlin.jvm") version "2.4.21"
+    id("org.jetbrains.intellij.platform") version "2.20.1"
+    // Maintained Grammar-Kit integration (the old org.jetbrains.grammarkit plugin is archived)
+    id("org.jetbrains.intellij.platform.grammarkit") version "2.20.1"
     jacoco
 }
 
 group = "boo.fox"
-version = "1.5.1"
+version = "1.6.0a"
 
 repositories {
     mavenCentral()
@@ -21,39 +22,55 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        create(IntelliJPlatformType.IntellijIdeaCommunity, "2025.1")
+        create(IntelliJPlatformType.IntellijIdea, "2026.3")
         bundledPlugin("com.intellij.java")
-        plugin("com.redhat.devtools.lsp4ij:0.13.0")
+        // SM test runner APIs (com.intellij.execution.testframework.sm.*) live in the
+        // platform-testRunner bundled plugin; platform plugin 2.20.1 no longer pulls
+        // them in transitively, so declare the modules explicitly.
+        bundledModules("intellij.platform.smRunner", "intellij.platform.testRunner")
+        // StructureViewWrapperImpl.STRUCTURE_CHANGED (used to refresh the
+        // Structure tool window when HLS starts) lives in this module.
+        bundledModules("intellij.platform.structureView", "intellij.platform.editor.ui")
+        plugin("com.redhat.devtools.lsp4ij:0.21.0")
         pluginVerifier()
         zipSigner()
-        testFramework(TestFrameworkType.Platform)
+        testFrameworks(TestFrameworkType.Platform, TestFrameworkType.JUnit5, TestFrameworkType.JUnit5CodeInsight)
     }
-    testImplementation(kotlin("test"))
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.jacoco:org.jacoco.core:0.8.12")
+    testImplementation(kotlin("test-junit5"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.jacoco:org.jacoco.core:0.8.16")
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(25)
 }
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(17))
+        languageVersion.set(JavaLanguageVersion.of(25))
     }
 }
 
 tasks {
-    register<org.jetbrains.grammarkit.tasks.GenerateLexerTask>("generateHaskellLexer") {
+    register<org.jetbrains.intellij.platform.gradle.tasks.GenerateLexerTask>("generateHaskellLexer") {
         sourceFile.set(file("src/main/kotlin/boo/fox/haskelllsp/language/Haskell.flex"))
-        targetOutputDir.set(file("src/main/gen/boo/fox/haskelllsp/language"))
+        // targetOutputDir is deprecated: with targetRootOutputDir + packageName the
+        // generated file lands in the matching package subdirectory under the root.
+        targetRootOutputDir.set(file("src/main/gen"))
+        packageName.set("boo.fox.haskelllsp.language")
+        // Both generators share the src/main/gen root; the new default purge would
+        // delete the sibling generator's output as "stale".
+        purgeOldFiles.set(false)
     }
-    register<org.jetbrains.grammarkit.tasks.GenerateParserTask>("generateHaskellParser") {
+    register<org.jetbrains.intellij.platform.gradle.tasks.GenerateParserTask>("generateHaskellParser") {
         dependsOn("generateHaskellLexer")
         sourceFile.set(file("src/main/kotlin/boo/fox/haskelllsp/language/haskell.bnf"))
         targetRootOutputDir.set(file("src/main/gen"))
-        pathToParser.set("boo/fox/haskelllsp/language/parser")
-        pathToPsiRoot.set("boo/fox/haskelllsp/language/psi")
+        purgeOldFiles.set(false)
+        // pathToParser/pathToPsiRoot are deprecated in the platform grammarkit
+        // subplugin: output locations are derived from the BNF declarations.
     }
 
     val javaToolchains = project.extensions.getByType<JavaToolchainService>()
@@ -65,6 +82,7 @@ tasks {
         }
     }
     test {
+        useJUnitPlatform()
         finalizedBy(jacocoTestReport)
         javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
     }
@@ -88,10 +106,6 @@ tasks {
         dependsOn("generateHaskellParser")
     }
 
-    named("setupDependencies") {
-        enabled = false
-    }
-
     patchPluginXml {
         sinceBuild.set("251")
         untilBuild.set(provider { null })
@@ -112,8 +126,8 @@ intellijPlatform {
     buildSearchableOptions = false
     pluginVerification {
         ides {
-            create(IntelliJPlatformType.IntellijIdeaCommunity, "2025.1")
-            create(IntelliJPlatformType.CLion, "2025.1")
+            create(IntelliJPlatformType.IntellijIdea, "2026.3")
+            create(IntelliJPlatformType.CLion, "2026.3")
         }
     }
 }

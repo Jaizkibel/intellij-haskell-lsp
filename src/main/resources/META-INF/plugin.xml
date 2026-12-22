@@ -32,6 +32,7 @@
     <h3>1.5.1</h3>
     <ul>
         <li>Add Haskell New Project Wizard and Module Builder with Cabal, Nix Flake, and Direnv support</li>
+        <li>Add optional package.yaml generation for hpack</li>
         <li>Add New Haskell File action with customizable file template</li>
         <li>Fix IntelliJ Platform 2025.1+ API deprecations and internal API usages</li>
         <li>Fix duplicate platform dependency issue in plugin configuration</li>
@@ -122,8 +123,13 @@
     ]]>
     </change-notes>
     <depends>com.redhat.devtools.lsp4ij</depends>
+    <!-- StructureViewWrapperImpl.STRUCTURE_CHANGED, used to refresh the
+         Structure tool window when HLS starts. Optional, as in LSP4IJ: the
+         module only exists in newer platform versions. -->
+    <depends optional="true">intellij.structureView.plugin</depends>
 
     <extensions defaultExtensionNs="com.intellij">
+        <configurationType implementation="boo.fox.haskelllsp.runconfiguration.RunghcRunConfigurationType"/>
         <configurationType implementation="boo.fox.haskelllsp.runconfiguration.CabalRunConfigurationType"/>
         <fileType
                 name="Haskell"
@@ -131,6 +137,33 @@
                 language="Haskell"
                 extensions="hs">
         </fileType>
+        <fileType
+                name="hpack package.yaml"
+                implementationClass="boo.fox.haskelllsp.hpack.HpackFileType"
+                language="hpack"
+                fileNames="package.yaml">
+        </fileType>
+        <lang.commenter language="hpack"
+                       implementationClass="boo.fox.haskelllsp.hpack.HpackCommenter"/>
+        <lang.parserDefinition language="hpack"
+                               implementationClass="boo.fox.haskelllsp.hpack.HpackParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="hpack"
+                                      implementationClass="boo.fox.haskelllsp.hpack.HpackSyntaxHighlighterFactory"/>
+        <colorSettingsPage implementation="boo.fox.haskelllsp.hpack.HpackColorSettingsPage"/>
+        <lang.foldingBuilder language="hpack"
+                             implementationClass="boo.fox.haskelllsp.hpack.HpackFoldingBuilder"/>
+        <lang.braceMatcher language="hpack"
+                          implementationClass="boo.fox.haskelllsp.hpack.HpackBraceMatcher"/>
+        <annotator language="hpack"
+                   implementationClass="boo.fox.haskelllsp.hpack.validation.HpackSemanticAnnotator"/>
+        <completion.contributor language="hpack"
+                                implementationClass="boo.fox.haskelllsp.hpack.completion.HpackCompletionContributor"/>
+        <psi.referenceContributor language="hpack"
+                                  implementation="boo.fox.haskelllsp.hpack.references.HpackReferenceContributor"/>
+        <lang.documentationProvider language="hpack"
+                                    implementationClass="boo.fox.haskelllsp.hpack.documentation.HpackDocumentationProvider"/>
+        <lang.psiStructureViewFactory language="hpack"
+                                      implementationClass="boo.fox.haskelllsp.hpack.structure.HpackStructureViewFactory"/>
         <lang.commenter language="Haskell"
                          implementationClass="boo.fox.haskelllsp.language.HaskellCommenter"/>
         <internalFileTemplate name="Haskell File"/>
@@ -140,8 +173,9 @@
                                       implementationClass="boo.fox.haskelllsp.language.HaskellSyntaxHighlighterFactory"/>
         <colorSettingsPage implementation="boo.fox.haskelllsp.language.HaskellColorSettingsPage"/>
         <lang.foldingBuilder language="Haskell"
-                             implementationClass="com.redhat.devtools.lsp4ij.features.foldingRange.LSPFoldingRangeBuilder"
-                             order="first"/>
+                             implementationClass="boo.fox.haskelllsp.language.HaskellFoldingBuilder"/>
+        <lang.braceMatcher language="Haskell"
+                          implementationClass="boo.fox.haskelllsp.language.HaskellPairedBraceMatcher"/>
         <codeInsight.parameterInfo
                 language="Haskell"
                 implementationClass="com.redhat.devtools.lsp4ij.features.signatureHelp.LSPParameterInfoHandler"/>
@@ -149,6 +183,11 @@
                                       implementationClass="com.redhat.devtools.lsp4ij.features.documentSymbol.LSPDocumentSymbolStructureViewFactory"/>
         <notificationGroup id="Haskell LSP"
                            displayType="BALLOON"/>
+        <!-- order="first": runghc is the preferred/first option for files with `main`
+             in the gutter popup and default run selection (see also
+             CabalRunConfigurationProducer.isPreferredConfiguration). -->
+        <runConfigurationProducer implementation="boo.fox.haskelllsp.runconfiguration.RunghcRunConfigurationProducer"
+                                  order="first"/>
         <runConfigurationProducer implementation="boo.fox.haskelllsp.runconfiguration.CabalRunConfigurationProducer"/>
         <runLineMarkerContributor language="Haskell"
                                   implementationClass="boo.fox.haskelllsp.runconfiguration.HaskellRunLineMarkerContributor"/>
@@ -172,10 +211,29 @@
         <languageMapping language="Haskell"
                          serverId="haskellLanguageServer"
                          languageId="haskell"/>
+        <semanticTokensColorsProvider serverId="haskellLanguageServer"
+                                      class="boo.fox.haskelllsp.language.HaskellSemanticTokensColorsProvider"/>
+        <debugAdapterServer id="haskellDebugAdapter"
+                            name="Haskell Debugger"
+                            description="Haskell Debugger based on hdb (haskell-debugger) via LSP4IJ DAP support."
+                            factoryClass="boo.fox.haskelllsp.debug.HaskellDebugAdapterDescriptorFactory"
+                            icon="icons/haskell.svg"/>
+        <!-- No languageMapping/fileNamePatternMapping for haskellDebugAdapter on
+             purpose: those extension points are shared with the LSP server
+             registry, which warns "server 'haskellDebugAdapter' ... not
+             available" for DAP-only ids. Debuggability is implemented in code
+             (HaskellDebugAdapterDescriptor(Factory).isDebuggableFile). -->
     </extensions>
     <actions>
         <action id="Create.HaskellFile" class="boo.fox.haskelllsp.CreateHaskellFileAction" text="Haskell File" description="Create a new Haskell file">
             <add-to-group group-id="NewGroup" anchor="before" relative-to-action="NewXml" />
+        </action>
+        <action id="Haskell.RestartLanguageServer"
+                class="boo.fox.haskelllsp.RestartHaskellLanguageServerAction"
+                text="Restart Haskell Language Server"
+                description="Restart the Haskell Language Server"
+                icon="icons/haskell.svg">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
         </action>
     </actions>
 </idea-plugin>

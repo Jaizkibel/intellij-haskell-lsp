@@ -1,18 +1,25 @@
 package boo.fox.haskelllsp.settings
 
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.platform.testFramework.junit5.codeInsight.fixture.codeInsightProjectFixture
+import com.intellij.testFramework.junit5.TestApplication
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-class HaskellLspSettingsConfigurableTest : BasePlatformTestCase() {
+@TestApplication
+class HaskellLspSettingsConfigurableTest {
+
+    private val projectFixture = codeInsightProjectFixture()
+    private val project by projectFixture
     
+    @Test
     fun testConfigurableCreation() {
         val configurable = HaskellLspSettingsConfigurable(project)
         assertEquals("Haskell LSP", configurable.displayName)
     }
     
+    @Test
     fun testConfigurableComponentCreation() {
         val configurable = HaskellLspSettingsConfigurable(project)
         
@@ -21,6 +28,7 @@ class HaskellLspSettingsConfigurableTest : BasePlatformTestCase() {
         assertNotNull(component)
     }
     
+    @Test
     fun testConfigurableApplyAndReset() {
         val configurable = HaskellLspSettingsConfigurable(project)
         

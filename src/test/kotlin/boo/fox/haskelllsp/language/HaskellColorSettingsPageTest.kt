@@ -1,10 +1,10 @@
 package boo.fox.haskelllsp.language
 
 import boo.fox.haskelllsp.Icons
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class HaskellColorSettingsPageTest {
 
@@ -23,7 +23,7 @@ class HaskellColorSettingsPageTest {
     @Test
     fun testHighlighter() {
         val highlighter = page.highlighter
-        assertTrue("Highlighter should be HaskellSyntaxHighlighter", highlighter is HaskellSyntaxHighlighter)
+        assertTrue(highlighter is HaskellSyntaxHighlighter, "Highlighter should be HaskellSyntaxHighlighter")
     }
 
     @Test
@@ -42,7 +42,7 @@ class HaskellColorSettingsPageTest {
     fun testAttributeDescriptors() {
         val descriptors = page.attributeDescriptors
         assertNotNull(descriptors)
-        assertTrue("Should define attribute descriptors", descriptors.isNotEmpty())
+        assertTrue(descriptors.isNotEmpty(), "Should define attribute descriptors")
 
         val keys = descriptors.map { it.key }.toSet()
         assertTrue(keys.contains(HaskellSyntaxHighlighter.Keyword))

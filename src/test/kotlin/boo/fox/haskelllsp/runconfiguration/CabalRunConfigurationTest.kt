@@ -1,15 +1,26 @@
 package boo.fox.haskelllsp.runconfiguration
 
 import boo.fox.haskelllsp.settings.HaskellLspSettings
-import com.intellij.execution.configurations.GeneralCommandLine
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.platform.testFramework.junit5.codeInsight.fixture.codeInsightProjectFixture
+import com.intellij.testFramework.junit5.TestApplication
+import org.junit.jupiter.api.Test
 import java.io.File
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-class CabalRunConfigurationTest : BasePlatformTestCase() {
+@TestApplication
+class CabalRunConfigurationTest {
+
+    private val projectFixture = codeInsightProjectFixture()
+    private val project by projectFixture
+    @Test
     fun testConfigurationCreation() {
         val factory = CabalRunConfigurationType().configurationFactories[0]
         val config = factory.createTemplateConfiguration(project)
-        assertTrue("Configuration should be CabalRunConfiguration", config is CabalRunConfiguration)
+        assertTrue(config is CabalRunConfiguration, "Configuration should be CabalRunConfiguration")
         val cabalConfig = config as CabalRunConfiguration
         assertEquals("test", cabalConfig.options.command)
         assertEquals(TestFramework.AutoDetect, cabalConfig.options.testFramework)
@@ -19,6 +30,7 @@ class CabalRunConfigurationTest : BasePlatformTestCase() {
         assertEquals("", cabalConfig.options.cabalPath)
     }
 
+    @Test
     fun testOptionsMutationAndPersistence() {
         val factory = CabalRunConfigurationType().configurationFactories[0]
         val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
@@ -45,6 +57,7 @@ class CabalRunConfigurationTest : BasePlatformTestCase() {
         assertFalse(config.options.isPassParentEnvs)
     }
 
+    @Test
     fun testBuildCommandLineForTest() {
         val factory = CabalRunConfigurationType().configurationFactories[0]
         val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
@@ -59,14 +72,15 @@ class CabalRunConfigurationTest : BasePlatformTestCase() {
         assertNull(xmlFile)
 
         val cmdString = cmd.commandLineString
-        assertTrue("Command should contain 'test'", cmd.parametersList.parameters.contains("test"))
-        assertTrue("Command should contain target 'unit-tests'", cmd.parametersList.parameters.contains("unit-tests"))
-        assertTrue("Command should contain '-j'", cmd.parametersList.parameters.contains("-j"))
-        assertTrue("Command should contain '--test-show-details=always'", cmd.parametersList.parameters.contains("--test-show-details=always"))
-        assertTrue("Command should contain '--test-option=-p'", cmd.parametersList.parameters.contains("--test-option=-p"))
-        assertTrue("Command should contain '--test-option=Math'", cmd.parametersList.parameters.contains("--test-option=Math"))
+        assertTrue(cmd.parametersList.parameters.contains("test"), "Command should contain 'test'")
+        assertTrue(cmd.parametersList.parameters.contains("unit-tests"), "Command should contain target 'unit-tests'")
+        assertTrue(cmd.parametersList.parameters.contains("-j"), "Command should contain '-j'")
+        assertTrue(cmd.parametersList.parameters.contains("--test-show-details=always"), "Command should contain '--test-show-details=always'")
+        assertTrue(cmd.parametersList.parameters.contains("--test-option=-p"), "Command should contain '--test-option=-p'")
+        assertTrue(cmd.parametersList.parameters.contains("--test-option=Math"), "Command should contain '--test-option=Math'")
     }
 
+    @Test
     fun testBuildCommandLineForTastyAntXml() {
         val factory = CabalRunConfigurationType().configurationFactories[0]
         val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
@@ -79,10 +93,11 @@ class CabalRunConfigurationTest : BasePlatformTestCase() {
         assertTrue(xmlFile!!.exists())
 
         val xmlParam = cmd.parametersList.parameters.find { it.startsWith("--test-option=--xml=") }
-        assertNotNull("Should contain --test-option=--xml parameter", xmlParam)
-        assertTrue("XML path should match created temp file", xmlParam!!.contains(xmlFile.absolutePath))
+        assertNotNull(xmlParam, "Should contain --test-option=--xml parameter")
+        assertTrue(xmlParam!!.contains(xmlFile.absolutePath), "XML path should match created temp file")
     }
 
+    @Test
     fun testBuildCommandLineForNonTestCommand() {
         val factory = CabalRunConfigurationType().configurationFactories[0]
         val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
@@ -99,6 +114,7 @@ class CabalRunConfigurationTest : BasePlatformTestCase() {
         assertFalse(cmd.parametersList.parameters.contains("--test-show-details=always"))
     }
 
+    @Test
     fun testEffectiveWorkingDirectory() {
         val factory = CabalRunConfigurationType().configurationFactories[0]
         val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
@@ -111,6 +127,7 @@ class CabalRunConfigurationTest : BasePlatformTestCase() {
         assertEquals("/custom/haskell/dir", config.getEffectiveWorkingDirectory())
     }
 
+    @Test
     fun testCustomCabalExecutableResolution() {
         val factory = CabalRunConfigurationType().configurationFactories[0]
         val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
@@ -126,6 +143,7 @@ class CabalRunConfigurationTest : BasePlatformTestCase() {
         assertEquals(tempFile.absolutePath, cmd.exePath)
     }
 
+    @Test
     fun testGlobalCabalSettingFallback() {
         val factory = CabalRunConfigurationType().configurationFactories[0]
         val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
@@ -145,6 +163,7 @@ class CabalRunConfigurationTest : BasePlatformTestCase() {
         }
     }
 
+    @Test
     fun testBuildCommandLineWithDirenv() {
         val workDir = "/home/rocko/Dev/rocky-haven"
         if (File(workDir).exists()) {
@@ -162,6 +181,7 @@ class CabalRunConfigurationTest : BasePlatformTestCase() {
         }
     }
 
+    @Test
     fun testSuggestedName() {
         val factory = CabalRunConfigurationType().configurationFactories[0]
         val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration
@@ -200,6 +220,7 @@ class CabalRunConfigurationTest : BasePlatformTestCase() {
         assertEquals("cabal test", config.suggestedName())
     }
 
+    @Test
     fun testIsGeneratedName() {
         val factory = CabalRunConfigurationType().configurationFactories[0]
         val config = factory.createTemplateConfiguration(project) as CabalRunConfiguration

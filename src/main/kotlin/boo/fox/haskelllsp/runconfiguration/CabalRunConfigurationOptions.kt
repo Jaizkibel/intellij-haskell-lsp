@@ -18,7 +18,11 @@ class CabalRunConfigurationOptions : LocatableRunConfigurationOptions() {
     private val myTargets = string("").provideDelegate(this, "targets")
     private val myCabalArguments = string("").provideDelegate(this, "cabalArguments")
     private val myTestOptions = string("").provideDelegate(this, "testOptions")
-    private val myTestFramework = `enum`(TestFramework.AutoDetect).provideDelegate(this, "testFramework")
+    // property(...) instead of the inline enum(...) helper: the platform's inline
+    // bytecode is built with JVM target 25 and cannot be inlined into this
+    // module's JVM 17 target. enum() is reified; property(T) is a plain function
+    // and xmlb serializes the enum-typed stored property by name.
+    private val myTestFramework = property(TestFramework.AutoDetect) { true }.provideDelegate(this, "testFramework")
     private val myWorkingDirectory = string("").provideDelegate(this, "workingDirectory")
     private val myCabalPath = string("").provideDelegate(this, "cabalPath")
     private val myEnvs = map<String, String>().provideDelegate(this, "envs")

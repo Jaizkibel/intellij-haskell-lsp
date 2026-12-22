@@ -19,10 +19,8 @@ import com.intellij.execution.wsl.WSLCommandLineOptions
 import com.intellij.openapi.options.SettingsEditor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
-import com.intellij.openapi.util.SystemInfo
 import com.intellij.openapi.util.io.FileUtilRt
 import com.intellij.openapi.vfs.LocalFileSystem
-import com.intellij.util.EnvironmentUtil
 import com.intellij.util.execution.ParametersListUtil
 import java.io.File
 import java.nio.file.Paths
@@ -108,7 +106,7 @@ class CabalRunConfiguration(
         }
 
         var tastyAntXmlFile: File? = null
-        val isTestCommand = rawCommand == "test" || rawCommand == "v2-test"
+        val isTestCommand = isCabalTestCommand(rawCommand)
         if (isTestCommand) {
             commandLine.addParameter("--test-show-details=always")
 
@@ -187,7 +185,7 @@ class CabalRunConfiguration(
             override fun execute(executor: Executor, runner: ProgramRunner<*>): ExecutionResult {
                 val processHandler = startProcess()
                 val rawCommand = options.command?.takeIf { it.isNotEmpty() } ?: "test"
-                val isTestCommand = rawCommand == "test" || rawCommand == "v2-test"
+                val isTestCommand = isCabalTestCommand(rawCommand)
 
                 return if (isTestCommand) {
                     when (options.testFramework) {

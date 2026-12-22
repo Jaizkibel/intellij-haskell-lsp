@@ -2,6 +2,7 @@ package boo.fox.haskelllsp.runconfiguration
 
 import boo.fox.haskelllsp.language.HaskellFile
 import com.intellij.execution.actions.ConfigurationContext
+import com.intellij.execution.actions.ConfigurationFromContext
 import com.intellij.execution.actions.LazyRunConfigurationProducer
 import com.intellij.execution.configurations.ConfigurationFactory
 import com.intellij.openapi.util.Ref
@@ -95,12 +96,17 @@ class CabalRunConfigurationProducer : LazyRunConfigurationProducer<CabalRunConfi
         return false
     }
 
-    fun isMainFile(psiFile: PsiFile): Boolean {
-        val name = psiFile.name
-        if (name.equals("Main.hs", ignoreCase = true)) {
-            return true
-        }
-        val text = try { psiFile.text } catch (_: Exception) { "" }
-        return text.contains("main =") || text.contains("main::")
+    fun isMainFile(psiFile: PsiFile): Boolean =
+        HaskellMainFileDetector.isMainFile(psiFile)
+
+    /**
+     * runghc is the preferred way to run a file with `main`, so Cabal
+     * yields preference to it in the gutter popup / default run selection.
+     */
+    override fun isPreferredConfiguration(
+        self: ConfigurationFromContext,
+        other: ConfigurationFromContext
+    ): Boolean {
+        return !other.isProducedBy(RunghcRunConfigurationProducer::class.java)
     }
 }

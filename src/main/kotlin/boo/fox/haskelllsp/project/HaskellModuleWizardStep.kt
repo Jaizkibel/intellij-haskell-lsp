@@ -12,9 +12,10 @@ class HaskellModuleWizardStep(
     private val context: WizardContext
 ) : ModuleWizardStep() {
 
-    private val projectTypeCombo = ComboBox(HaskellProjectType.values())
-    private val languageEditionCombo = ComboBox(HaskellLanguageEdition.values())
+    private val projectTypeCombo = ComboBox(HaskellProjectType.entries.toTypedArray())
+    private val languageEditionCombo = ComboBox(HaskellLanguageEdition.entries.toTypedArray())
     private val includeTestsCheckBox = JBCheckBox("Include test suite", true)
+    private val useHpackCheckBox = JBCheckBox("Generate package.yaml (hpack)", false)
     private val addNixFlakeCheckBox = JBCheckBox("Add Nix flake (flake.nix)", false)
     private val addDirenvCheckBox = JBCheckBox("Add .envrc for direnv", true)
 
@@ -38,6 +39,9 @@ class HaskellModuleWizardStep(
                     cell(includeTestsCheckBox)
                 }
                 row {
+                    cell(useHpackCheckBox)
+                }
+                row {
                     cell(addNixFlakeCheckBox)
                 }
                 indent {
@@ -56,6 +60,7 @@ class HaskellModuleWizardStep(
             projectType = projectTypeCombo.selectedItem as? HaskellProjectType ?: HaskellProjectType.EXECUTABLE,
             languageEdition = languageEditionCombo.selectedItem as? HaskellLanguageEdition ?: HaskellLanguageEdition.GHC2021,
             includeTests = includeTestsCheckBox.isSelected,
+            useHpack = useHpackCheckBox.isSelected,
             addNixFlake = addNixFlakeCheckBox.isSelected,
             addDirenv = addDirenvCheckBox.isSelected
         )

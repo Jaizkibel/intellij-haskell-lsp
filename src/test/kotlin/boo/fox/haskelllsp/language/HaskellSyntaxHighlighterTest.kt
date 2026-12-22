@@ -2,11 +2,10 @@ package boo.fox.haskelllsp.language
 
 import boo.fox.haskelllsp.language.psi.HaskellTypes
 import com.intellij.psi.TokenType
-import org.junit.Assert.assertArrayEquals
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class HaskellSyntaxHighlighterTest {
 
@@ -15,7 +14,7 @@ class HaskellSyntaxHighlighterTest {
     @Test
     fun testHighlightingLexer() {
         val lexer = highlighter.highlightingLexer
-        assertTrue("Highlighting lexer should be HaskellLexerAdapter", lexer is HaskellLexerAdapter)
+        assertTrue(lexer is HaskellLexerAdapter, "Highlighting lexer should be HaskellLexerAdapter")
     }
 
     @Test
@@ -51,7 +50,7 @@ class HaskellSyntaxHighlighterTest {
 
         for (token in keywordTokens) {
             val highlights = highlighter.getTokenHighlights(token)
-            assertEquals("Token $token should highlight as KEYWORD", 1, highlights.size)
+            assertEquals(1, highlights.size, "Token $token should highlight as KEYWORD")
             assertEquals(HaskellSyntaxHighlighter.Keyword, highlights[0])
         }
     }
@@ -66,7 +65,7 @@ class HaskellSyntaxHighlighterTest {
         )
         for (token in numberTokens) {
             val highlights = highlighter.getTokenHighlights(token)
-            assertEquals("Token $token should highlight as NUMBER", 1, highlights.size)
+            assertEquals(1, highlights.size, "Token $token should highlight as NUMBER")
             assertEquals(HaskellSyntaxHighlighter.Number, highlights[0])
         }
 
@@ -94,6 +93,16 @@ class HaskellSyntaxHighlighterTest {
     }
 
     @Test
+    fun testConstructorFallsBackToAColoredAttribute() {
+        // Several bundled color schemes (e.g. Dark) leave CLASS_NAME uncolored, which used to
+        // make all types and constructors render as plain text in the editor.
+        assertSame(
+            com.intellij.openapi.editor.DefaultLanguageHighlighterColors.INSTANCE_FIELD,
+            HaskellSyntaxHighlighter.Constructor.fallbackAttributeKey
+        )
+    }
+
+    @Test
     fun testOperatorsAndReservedSymbols() {
         val reservedSymbols = listOf(
             HaskellTypes.HS_COLON_COLON,
@@ -103,7 +112,7 @@ class HaskellSyntaxHighlighterTest {
         )
         for (token in reservedSymbols) {
             val highlights = highlighter.getTokenHighlights(token)
-            assertEquals("Token $token should highlight as RESERVED_SYMBOL", 1, highlights.size)
+            assertEquals(1, highlights.size, "Token $token should highlight as RESERVED_SYMBOL")
             assertEquals(HaskellSyntaxHighlighter.ReservedSymbol, highlights[0])
         }
 
@@ -122,7 +131,7 @@ class HaskellSyntaxHighlighterTest {
         )
         for (token in operators) {
             val highlights = highlighter.getTokenHighlights(token)
-            assertEquals("Token $token should highlight as OPERATOR", 1, highlights.size)
+            assertEquals(1, highlights.size, "Token $token should highlight as OPERATOR")
             assertEquals(HaskellSyntaxHighlighter.Operator, highlights[0])
         }
     }
@@ -165,7 +174,7 @@ class HaskellSyntaxHighlighterTest {
         assertEquals(0, highlighter.getTokenHighlights(TokenType.WHITE_SPACE).size)
         assertEquals(0, highlighter.getTokenHighlights(HaskellTypes.HS_NEWLINE).size)
         assertEquals(0, highlighter.getTokenHighlights(HaskellTypes.HS_UNDERSCORE).size)
-        assertEquals(0, highlighter.getTokenHighlights(null).size)
+        // platform 2026.3: getTokenHighlights parameter is @NotNull, no null-token case
     }
 
     @Test
@@ -173,6 +182,6 @@ class HaskellSyntaxHighlighterTest {
         // Repeated calls must return the same cached array instance (zero allocation)
         val first = highlighter.getTokenHighlights(HaskellTypes.HS_DATA)
         val second = highlighter.getTokenHighlights(HaskellTypes.HS_DATA)
-        assertSame("Cached array must be returned for zero-allocation performance", first, second)
+        assertSame(first, second, "Cached array must be returned for zero-allocation performance")
     }
 }

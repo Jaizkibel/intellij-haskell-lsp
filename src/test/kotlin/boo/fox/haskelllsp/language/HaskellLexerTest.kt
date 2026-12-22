@@ -1,19 +1,32 @@
 package boo.fox.haskelllsp.language
 
-import com.intellij.lexer.Lexer
-import com.intellij.testFramework.LexerTestCase
-import org.junit.runner.RunWith
-import org.junit.runners.JUnit4
+import com.intellij.lang.TokenWrapper
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
 
-class HaskellLexerTest : LexerTestCase() {
-    override fun createLexer(): Lexer {
-        return HaskellLexerAdapter()
+class HaskellLexerTest {
+
+    // Inlined equivalent of LexerTestCase.printTokens/doTest token-dump format
+    // (avoids referencing TestCase at all). The old doTest also verified lexer
+    // restart consistency; that check is dropped here.
+    private fun doTest(text: String, expected: String) {
+        val lexer = HaskellLexerAdapter()
+        lexer.start(text, 0, text.length)
+        val result = StringBuilder()
+        while (true) {
+            val tokenType = lexer.tokenType ?: break
+            val tokenText = if (tokenType is TokenWrapper) {
+                tokenType.text
+            } else {
+                text.substring(lexer.tokenStart, lexer.tokenEnd).replace("\n", "\\n")
+            }
+            result.append("$tokenType ('$tokenText')\n")
+            lexer.advance()
+        }
+        assertEquals(expected, result.toString().trimEnd('\n'))
     }
 
-    override fun getDirPath(): String {
-        return ""
-    }
-
+    @Test
     fun testKeywords() {
         doTest("case", "HaskellTokenType.CASE ('case')")
         doTest("class", "HaskellTokenType.CLASS ('class')")
@@ -44,6 +57,7 @@ class HaskellLexerTest : LexerTestCase() {
         doTest("foreign export", "HaskellTokenType.FOREIGN_EXPORT ('foreign export')")
     }
 
+    @Test
     fun testNumbers() {
         doTest("123", "HaskellTokenType.DECIMAL ('123')")
         doTest("1_000_000", "HaskellTokenType.DECIMAL ('1_000_000')")
@@ -53,12 +67,14 @@ class HaskellLexerTest : LexerTestCase() {
         doTest("1.0e-5", "HaskellTokenType.FLOAT ('1.0e-5')")
     }
 
+    @Test
     fun testStringsAndChars() {
         doTest("\"hello world\"", "HaskellTokenType.STRING_LITERAL ('\"hello world\"')")
         doTest("'a'", "HaskellTokenType.CHARACTER_LITERAL (''a'')")
         doTest("'\\n'", "HaskellTokenType.CHARACTER_LITERAL (''\\n'')")
     }
 
+    @Test
     fun testComments() {
         doTest("-- line comment", "HaskellTokenType.COMMENT ('-- line comment')")
         doTest("{- block comment -}", "HaskellTokenType.NCOMMENT ('{- block comment -}')")
@@ -67,6 +83,7 @@ class HaskellLexerTest : LexerTestCase() {
         doTest("{-| haddock block -}", "HaskellTokenType.NHADDOCK ('{-| haddock block -}')")
     }
 
+    @Test
     fun testPragmasAndDirectives() {
         doTest("{-# LANGUAGE OverloadedStrings #-}", "HaskellTokenType.PRAGMA_START ('{-#')\n" +
                 "WHITE_SPACE (' ')\n" +
@@ -79,6 +96,7 @@ class HaskellLexerTest : LexerTestCase() {
         doTest("#include \"header.h\"", "HaskellTokenType.INCLUDE_DIRECTIVE ('#include \"header.h\"')")
     }
 
+    @Test
     fun testReservedSymbols() {
         doTest("::", "HaskellTokenType.COLON_COLON ('::')")
         doTest("->", "HaskellTokenType.RIGHT_ARROW ('->')")

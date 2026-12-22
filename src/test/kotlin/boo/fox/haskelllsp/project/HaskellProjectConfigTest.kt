@@ -34,6 +34,7 @@ class HaskellProjectConfigTest {
         assertEquals(HaskellProjectType.EXECUTABLE, config.projectType)
         assertEquals(HaskellLanguageEdition.GHC2021, config.languageEdition)
         assertEquals(true, config.includeTests)
+        assertEquals(false, config.useHpack)
         assertEquals(false, config.addNixFlake)
         assertEquals(true, config.addDirenv)
     }
