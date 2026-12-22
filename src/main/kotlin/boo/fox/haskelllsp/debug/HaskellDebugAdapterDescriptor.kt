@@ -13,12 +13,15 @@ import com.intellij.openapi.fileTypes.FileType
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
+import com.redhat.devtools.lsp4ij.dap.DAPDebugProcess
 import com.redhat.devtools.lsp4ij.dap.DebugMode
+import com.redhat.devtools.lsp4ij.dap.client.DAPClient
 import com.redhat.devtools.lsp4ij.dap.client.LaunchUtils
 import com.redhat.devtools.lsp4ij.dap.configurations.DAPRunConfigurationOptions
 import com.redhat.devtools.lsp4ij.dap.definitions.DebugAdapterServerDefinition
 import com.redhat.devtools.lsp4ij.dap.descriptors.DebugAdapterDescriptor
 import com.redhat.devtools.lsp4ij.dap.descriptors.ServerReadyConfig
+import com.redhat.devtools.lsp4ij.settings.ServerTrace
 import org.eclipse.lsp4j.debug.InitializeRequestArguments
 import java.io.File
 import java.nio.file.Paths
@@ -134,6 +137,16 @@ class HaskellDebugAdapterDescriptor(
         return arguments
     }
 
+    override fun createClient(
+        debugProcess: DAPDebugProcess,
+        dapParameters: MutableMap<String, Any>,
+        isDebug: Boolean,
+        debugMode: DebugMode,
+        serverTrace: ServerTrace,
+        parentClient: DAPClient?
+    ): DAPClient =
+        HaskellDebugClient(debugProcess, dapParameters, isDebug, debugMode, serverTrace, parentClient)
+
     override fun getServerReadyConfig(debugMode: DebugMode): ServerReadyConfig =
         ServerReadyConfig(SERVER_READY_PATTERN)
 
@@ -146,7 +159,7 @@ class HaskellDebugAdapterDescriptor(
      * "server 'haskellDebugAdapter' ... not available" warnings for a DAP-only id.
      */
     override fun isDebuggableFile(file: VirtualFile, project: Project): Boolean =
-        isHaskellDebuggableFile(file)
+        isHaskellDebuggableFile(file) && isHdbAvailableForProject(project)
 }
 
 /** A file is debuggable if it is a Haskell source file (`.hs`/`.lhs` or Haskell file type). */
@@ -154,4 +167,22 @@ internal fun isHaskellDebuggableFile(file: VirtualFile): Boolean {
     if (file.fileType == HaskellFileType.INSTANCE) return true
     val extension = file.extension?.lowercase()
     return extension == "hs" || extension == "lhs"
+}
+
+/**
+ * Returns whether `hdb` is available for [project]. WSL projects are assumed
+ * debuggable because `hdb` runs inside WSL rather than on the host.
+ */
+internal fun isHdbAvailableForProject(
+    project: Project,
+    hdbAvailabilityChecker: (workDir: String?, customPath: String?) -> Boolean =
+        HaskellToolResolver::isHdbAvailable
+): Boolean {
+    val workDir = project.basePath?.takeIf { it.isNotBlank() }
+        ?: project.guessProjectDir()?.path?.takeIf { it.isNotBlank() }
+    if (workDir != null && WslSupport.detectWsl(workDir) != null) {
+        return true
+    }
+    val customPath = HaskellLspSettings.getInstance().hdbPath.takeIf { it.isNotBlank() }
+    return hdbAvailabilityChecker(workDir, customPath)
 }
