@@ -92,13 +92,13 @@ class HaskellRunLineMarkerContributorTest {
             "Main.hs",
             "module Main where\n\nmain :: IO ()\nmain = pure ()\n"
         )
+        val contributorWithHdb = HaskellRunLineMarkerContributor { true }
 
-        val actions = ReadAction.compute<List<com.intellij.openapi.actionSystem.AnAction>, RuntimeException> {
-            val info = findMainLeaves(file).mapNotNull { contributor.getInfo(it) }.first()
-            info.actions.toList()
+        val info = ReadAction.compute<com.intellij.execution.lineMarker.RunLineMarkerContributor.Info, RuntimeException> {
+            findMainLeaves(file).mapNotNull { contributorWithHdb.getInfo(it) }.first()
         }
 
-        val executorActions = actions.filterIsInstance<ExecutorAction>()
+        val executorActions = info.actions.filterIsInstance<ExecutorAction>()
 
         val runAction = executorActions.firstOrNull { it.executor.id == DefaultRunExecutor.EXECUTOR_ID }
         assertNotNull(runAction, "Expected a Run executor action in $executorActions")
@@ -107,10 +107,33 @@ class HaskellRunLineMarkerContributorTest {
             "Run action should filter out Debug Adapter Protocol entries, delegate was ${runAction.delegate}"
         )
 
-        // The Debug executor keeps the platform action, so debugging still works.
+        // The Debug executor keeps the platform action when hdb is available.
         val debugAction = executorActions.firstOrNull { it.executor.id == DefaultDebugExecutor.EXECUTOR_ID }
         assertNotNull(debugAction, "Expected a Debug executor action in $executorActions")
         assertTrue(debugAction.delegate !is HaskellRunContextAction)
+        assertEquals("Run/Debug", info.tooltipProvider?.apply(file))
+    }
+
+    @Test
+    fun testDebugExecutorActionHiddenWhenHdbUnavailable() {
+        val file = myFixture.configureByText(
+            "Main.hs",
+            "module Main where\n\nmain :: IO ()\nmain = pure ()\n"
+        )
+        val contributorWithoutHdb = HaskellRunLineMarkerContributor { false }
+
+        val info = ReadAction.compute<com.intellij.execution.lineMarker.RunLineMarkerContributor.Info, RuntimeException> {
+            findMainLeaves(file).mapNotNull { contributorWithoutHdb.getInfo(it) }.first()
+        }
+
+        val executorActions = info.actions.filterIsInstance<ExecutorAction>()
+
+        assertNotNull(executorActions.firstOrNull { it.executor.id == DefaultRunExecutor.EXECUTOR_ID })
+        assertNull(
+            executorActions.firstOrNull { it.executor.id == DefaultDebugExecutor.EXECUTOR_ID },
+            "Debug executor action should be hidden when hdb is unavailable"
+        )
+        assertEquals("Run", info.tooltipProvider?.apply(file))
     }
 
     private fun findMainLeaves(file: PsiFile): List<PsiElement> {

@@ -44,7 +44,7 @@ class HaskellDebugAdapterDescriptorFactory : DebugAdapterDescriptorFactory() {
      * debuggability avoids LSP-registry warnings for DAP-only mappings.
      */
     override fun isDebuggableFile(file: VirtualFile, project: Project): Boolean =
-        isHaskellDebuggableFile(file)
+        isHaskellDebuggableFile(file) && isHdbAvailableForProject(project)
 
     /**
      * The DAP configuration is debug-only: returning false for other

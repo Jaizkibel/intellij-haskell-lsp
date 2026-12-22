@@ -74,6 +74,12 @@ class HaskellDebugAdapterDescriptorFactoryTest {
     }
 
     @Test
+    fun testIsHdbAvailableForProject() {
+        assertTrue(isHdbAvailableForProject(project) { _, _ -> true })
+        assertFalse(isHdbAvailableForProject(project) { _, _ -> false })
+    }
+
+    @Test
     fun testPrepareConfigurationSetsProjectRootAsWorkingDirectory() {
         val definition = DebugAdapterManager.getInstance()
             .getDebugAdapterServerById(HaskellDebugAdapterDescriptor.SERVER_ID)

@@ -32,8 +32,16 @@ object HaskellToolResolver {
         val timestamp: Long
     )
 
+    private data class CachedToolAvailability(
+        val available: Boolean,
+        val timestamp: Long
+    )
+
     private val direnvCache = ConcurrentHashMap<String, CachedDirenv>()
     private const val DIRENV_CACHE_TTL_MS = 10_000L // 10 seconds
+
+    private val hdbAvailabilityCache = ConcurrentHashMap<Pair<String?, String?>, CachedToolAvailability>()
+    private const val HDB_AVAILABILITY_CACHE_TTL_MS = 10_000L // 10 seconds
 
     /**
      * Internal Nix derivation sandbox variables that should not be injected into interactive/runtime environments.
@@ -81,6 +89,23 @@ object HaskellToolResolver {
     fun findHdb(workDir: String? = null, customPath: String? = null): String? {
         val exeName = if (SystemInfo.isWindows) HDB_EXECUTABLE_NAME_WIN else HDB_EXECUTABLE_NAME_UNIX
         return findExecutable(exeName, workDir, customPath)
+    }
+
+    /**
+     * Checks whether `hdb` is available for [workDir]/[customPath], caching the
+     * result briefly so frequent UI checks (gutter icons, menus) stay fast.
+     */
+    fun isHdbAvailable(workDir: String? = null, customPath: String? = null): Boolean {
+        val key = workDir to customPath
+        val now = System.currentTimeMillis()
+        hdbAvailabilityCache[key]?.let { cached ->
+            if (now - cached.timestamp < HDB_AVAILABILITY_CACHE_TTL_MS) {
+                return cached.available
+            }
+        }
+        val available = findHdb(workDir, customPath) != null
+        hdbAvailabilityCache[key] = CachedToolAvailability(available, now)
+        return available
     }
 
     fun findRunghc(workDir: String? = null, customPath: String? = null): String? {

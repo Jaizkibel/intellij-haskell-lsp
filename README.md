@@ -33,6 +33,8 @@ The run configuration editor provides Haskell-specific fields:
 
 Set breakpoints by clicking the editor gutter; they bind when the session starts. The first launch can be slow because `hdb` discovers GHC flags via `hie-bios` and loads the program interpreted; later launches reuse caches.
 
+When stepping, the debugger highlights the exact expression reported by `hdb` within the execution line, even when several steps stop on that same line.
+
 Note: debugging uses `hdb`'s internal interpreter, so the debuggee's stdin is not interactive (stdout/stderr still appear in the console). The gutter Debug action only appears next to a `main` definition (`main = …` or `main :: …`).
 
 ![Screenshot](assets/debugger.png)
