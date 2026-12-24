@@ -43,7 +43,9 @@ Note: debugging uses `hdb`'s internal interpreter, so the debuggee's stdin is no
 
 Files that define `main` can also be run directly with `runghc` — it is the first option in the gutter popup next to `main`, ahead of the Cabal and debugger configurations. The **Runghc** configuration takes the script file, interpreter arguments (passed to `runghc` before the script, e.g. `-package` or `-i`), and program arguments (passed to `main` after the script).
 
-Note that plain `runghc` does not see your project's Cabal dependencies; use the interpreter arguments (or a Cabal run configuration) when the script imports project packages.
+Direct `runghc` does not automatically see your project's Cabal dependencies or source directories. To run a loose `.hs` or `.lhs` file in a project, edit its **Runghc** configuration, select **Cabal component** mode, and choose a component from the dropdown. Suggestions come from the `.cabal` files discovered using the working directory and `cabal.project`. You can also type a selector such as `mypkg:lib:mypkg` or `mypkg:exe:my-exe`. The file can import modules and dependencies visible to that component without being added to the `.cabal` file. Use a **Cabal** configuration with `run` instead if the file is already a declared executable.
+
+Cabal component mode requires Cabal 3.12+ and a compatible GHC on macOS, Linux, or WSL (use a WSL working directory and Cabal on the distro's `PATH`). Interpreter arguments in this mode are passed to GHCi. The configured working directory tells Cabal where to start; the script itself runs from the selected component's package directory. A nonzero script exit is reported as a failed run, but Cabal may not preserve the exact exit code.
 
 ## Creating a project
 

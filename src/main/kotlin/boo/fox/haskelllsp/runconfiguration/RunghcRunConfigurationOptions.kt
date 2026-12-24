@@ -3,7 +3,16 @@ package boo.fox.haskelllsp.runconfiguration
 import com.intellij.execution.configuration.EnvironmentVariablesData
 import com.intellij.execution.configurations.LocatableRunConfigurationOptions
 
+enum class RunghcMode(private val displayName: String) {
+    Direct("Direct runghc"),
+    CabalComponent("Cabal component");
+
+    override fun toString(): String = displayName
+}
+
 class RunghcRunConfigurationOptions : LocatableRunConfigurationOptions() {
+    private val myMode = property(RunghcMode.Direct) { it == RunghcMode.Direct }.provideDelegate(this, "mode")
+    private val myCabalComponent = string("").provideDelegate(this, "cabalComponent")
     private val myScript = string("").provideDelegate(this, "script")
     private val myInterpreterArguments = string("").provideDelegate(this, "interpreterArguments")
     private val myProgramArguments = string("").provideDelegate(this, "programArguments")
@@ -11,6 +20,18 @@ class RunghcRunConfigurationOptions : LocatableRunConfigurationOptions() {
     private val myRunghcPath = string("").provideDelegate(this, "runghcPath")
     private val myEnvs = map<String, String>().provideDelegate(this, "envs")
     private val myPassParentEnvs = property(true).provideDelegate(this, "passParentEnvs")
+
+    var mode: RunghcMode
+        get() = myMode.getValue(this)
+        set(mode) {
+            myMode.setValue(this, mode)
+        }
+
+    var cabalComponent: String?
+        get() = myCabalComponent.getValue(this)
+        set(component) {
+            myCabalComponent.setValue(this, component)
+        }
 
     var script: String?
         get() = myScript.getValue(this)

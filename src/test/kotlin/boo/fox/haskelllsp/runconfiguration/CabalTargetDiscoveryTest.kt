@@ -18,7 +18,7 @@ class CabalTargetDiscoveryTest {
     lateinit var tempDir: Path
 
     @Test
-    fun parsesExecutablesAndTestSuitesIgnoringOtherStanzasAndConditionals() {
+    fun parsesAllComponentKindsIgnoringCommonStanzasAndConditionals() {
         val parsed = parseCabalFile(
             """
             -- executable commented-out
@@ -27,6 +27,12 @@ class CabalTargetDiscoveryTest {
 
             library
               exposed-modules: Demo
+
+            library helpers
+              exposed-modules: Helpers
+
+            foreign-library demo-ffi
+              type: native-shared
 
             common shared
               ghc-options: -Wall
@@ -48,8 +54,12 @@ class CabalTargetDiscoveryTest {
         assertEquals("demo-package", parsed.packageName)
         assertEquals(
             listOf(
+                CabalTarget("demo-package", "demo-package", CabalTargetKind.LIBRARY),
+                CabalTarget("demo-package", "helpers", CabalTargetKind.LIBRARY),
+                CabalTarget("demo-package", "demo-ffi", CabalTargetKind.FOREIGN_LIBRARY),
                 CabalTarget("demo-package", "demo-exe", CabalTargetKind.EXECUTABLE),
-                CabalTarget("demo-package", "demo-spec", CabalTargetKind.TEST_SUITE)
+                CabalTarget("demo-package", "demo-spec", CabalTargetKind.TEST_SUITE),
+                CabalTarget("demo-package", "demo-bench", CabalTargetKind.BENCHMARK)
             ),
             parsed.targets
         )
@@ -111,13 +121,14 @@ class CabalTargetDiscoveryTest {
         writeFile(
             "cabal.project",
             """
-            packages: package-a package-b
+            packages: packages/*/*.cabal package-b
             """.trimIndent()
         )
         writeFile(
-            "package-a/package-a.cabal",
+            "packages/package-a/package-a.cabal",
             """
             name: package-a
+            library
             executable shared
             test-suite spec
             """.trimIndent()
@@ -126,6 +137,7 @@ class CabalTargetDiscoveryTest {
             "package-b/package-b.cabal",
             """
             name: package-b
+            library shared
             executable shared
             test-suite spec
             """.trimIndent()
@@ -147,6 +159,13 @@ class CabalTargetDiscoveryTest {
         assertEquals(
             listOf("package-a:test:spec", "package-b:test:spec"),
             targets.testSuites
+        )
+        assertEquals(
+            listOf(
+                "package-a:exe:shared", "package-a:lib:package-a", "package-a:test:spec",
+                "package-b:exe:shared", "package-b:lib:shared", "package-b:test:spec"
+            ),
+            targets.components
         )
     }
 

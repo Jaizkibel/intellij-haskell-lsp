@@ -12,9 +12,12 @@ import java.io.IOException
 import java.nio.file.InvalidPathException
 import java.nio.file.Paths
 
-internal enum class CabalTargetKind(val cabalPrefix: String) {
-    EXECUTABLE("exe"),
-    TEST_SUITE("test")
+internal enum class CabalTargetKind(val stanza: String, val cabalPrefix: String) {
+    LIBRARY("library", "lib"),
+    FOREIGN_LIBRARY("foreign-library", "flib"),
+    EXECUTABLE("executable", "exe"),
+    TEST_SUITE("test-suite", "test"),
+    BENCHMARK("benchmark", "bench")
 }
 
 internal fun cabalTargetKindForCommand(command: String): CabalTargetKind? = when (command.trim()) {
@@ -30,16 +33,18 @@ internal data class CabalTarget(
     val packageName: String,
     val name: String,
     val kind: CabalTargetKind
-)
+) {
+    val selector: String get() = "$packageName:${kind.cabalPrefix}:$name"
+}
 
 internal data class CabalTargets(
-    val executables: List<String> = emptyList(),
-    val testSuites: List<String> = emptyList()
+    private val labelsByKind: Map<CabalTargetKind, List<String>> = emptyMap(),
+    val components: List<String> = emptyList()
 ) {
-    fun forKind(kind: CabalTargetKind): List<String> = when (kind) {
-        CabalTargetKind.EXECUTABLE -> executables
-        CabalTargetKind.TEST_SUITE -> testSuites
-    }
+    val executables: List<String> get() = forKind(CabalTargetKind.EXECUTABLE)
+    val testSuites: List<String> get() = forKind(CabalTargetKind.TEST_SUITE)
+
+    fun forKind(kind: CabalTargetKind): List<String> = labelsByKind[kind].orEmpty()
 }
 
 internal data class ParsedCabalFile(
@@ -109,8 +114,10 @@ internal object CabalTargetDiscovery {
         for (spec in specs) {
             if (containsGlob(spec)) {
                 val pattern = globToRegex(normalizeRelativeSpec(spec))
-                for ((relativePath, file) in allUnderRoot) {
-                    if (pattern.matches(relativePath)) {
+                for (file in allUnderRoot.values) {
+                    val relativePath = VfsUtilCore.getRelativePath(file, root) ?: continue
+                    val relativeParent = relativePath.substringBeforeLast('/', missingDelimiterValue = ".")
+                    if (pattern.matches(relativePath) || pattern.matches(relativeParent)) {
                         selected[file.path] = file
                     }
                 }
@@ -166,7 +173,7 @@ internal object CabalTargetDiscovery {
         fun label(target: CabalTarget): String {
             val count = nameCounts[target.kind to target.name] ?: 0
             return if (count > 1) {
-                "${target.packageName}:${target.kind.cabalPrefix}:${target.name}"
+                target.selector
             } else {
                 target.name
             }
@@ -181,8 +188,8 @@ internal object CabalTargetDiscovery {
                 .toList()
 
         return CabalTargets(
-            executables = labels(CabalTargetKind.EXECUTABLE),
-            testSuites = labels(CabalTargetKind.TEST_SUITE)
+            labelsByKind = CabalTargetKind.entries.associateWith(::labels),
+            components = uniqueTargets.map(CabalTarget::selector).sortedBy { it.lowercase() }
         )
     }
 }
@@ -208,18 +215,15 @@ internal fun parseCabalFile(text: String, fallbackPackageName: String): ParsedCa
         }
 
         val stanzaMatch = stanzaPattern.matchEntire(content) ?: continue
-        val kind = when (stanzaMatch.groupValues[1].lowercase()) {
-            "executable" -> CabalTargetKind.EXECUTABLE
-            "test-suite" -> CabalTargetKind.TEST_SUITE
-            else -> continue
-        }
+        val kind = targetKindsByStanza.getValue(stanzaMatch.groupValues[1].lowercase())
         val targetName = unquote(stanzaMatch.groupValues[2])
+        if (targetName.isEmpty() && kind != CabalTargetKind.LIBRARY) continue
         rawTargets += CabalTarget(packageName = packageName, name = targetName, kind = kind)
     }
 
     return ParsedCabalFile(
         packageName = packageName,
-        targets = rawTargets.map { it.copy(packageName = packageName) }
+        targets = rawTargets.map { it.copy(packageName = packageName, name = it.name.ifEmpty { packageName }) }
     )
 }
 
@@ -244,7 +248,11 @@ internal fun parseCabalProjectPackageSpecs(text: String): List<String> {
 }
 
 private val packageNamePattern = Regex("""^name\s*:\s*(\S+).*$""", RegexOption.IGNORE_CASE)
-private val stanzaPattern = Regex("""^(executable|test-suite)\s+(\S+).*$""", RegexOption.IGNORE_CASE)
+private val targetKindsByStanza = CabalTargetKind.entries.associateBy(CabalTargetKind::stanza)
+private val stanzaPattern = Regex(
+    """^(${targetKindsByStanza.keys.joinToString("|")})(?:\s+([^\s{]+))?(?:\s*\{.*)?$""",
+    RegexOption.IGNORE_CASE
+)
 private val projectPackagesPattern = Regex("""^(packages|optional-packages)\s*:(.*)$""", RegexOption.IGNORE_CASE)
 
 private fun indentationWidth(line: String): Int {
